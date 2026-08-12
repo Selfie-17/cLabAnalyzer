@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}System Configuration | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">System Configuration</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Application settings, environment variables, and safe backend parameters.</p>
+    </div>
+    <span class="badge badge-error">System Admin</span>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-primary);">Environment Parameters</h3>
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+      <thead>
+        <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">
+          <th style="padding: 0.75rem;">Key</th>
+          <th style="padding: 0.75rem;">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for k, v in config_dict.items() %}
+        <tr style="border-bottom: 1px solid var(--border-color);">
+          <td style="padding: 0.75rem; font-weight: 700; font-family: var(--font-mono); color: var(--text-primary);">{{ k }}</td>
+          <td style="padding: 0.75rem; color: var(--text-secondary); font-family: var(--font-mono);">{{ v }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

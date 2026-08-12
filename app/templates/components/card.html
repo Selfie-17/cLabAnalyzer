@@ -1,0 +1,16 @@
+{% macro render_card(title='', subtitle='', badge_text='', badge_type='info') %}
+<div class="glass-panel" style="padding: 1.5rem;">
+  {% if title or badge_text %}
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+    <div>
+      {% if title %}<h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">{{ title }}</h3>{% endif %}
+      {% if subtitle %}<p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">{{ subtitle }}</p>{% endif %}
+    </div>
+    {% if badge_text %}<span class="badge badge-{{ badge_type }}">{{ badge_text }}</span>{% endif %}
+  </div>
+  {% endif %}
+  <div>
+    {{ caller() if caller else '' }}
+  </div>
+</div>
+{% endmacro %}

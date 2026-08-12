@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% import "components/tabs.html" as tabs_comp %}
+
+{% block title %}S0 Static Analysis | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <a href="/student/submissions/{{ prog_sub.submission_id }}" style="color: var(--accent-cyan); text-decoration: none; font-size: 0.85rem; font-weight: 600;">
+    &larr; Back to Submission Inspector
+  </a>
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 0.5rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+        <span class="badge badge-cyan">S0 Deterministic Analysis</span>
+        {% if static_analysis.compilation_status %}
+          <span class="badge badge-success">COMPILATION PASSED</span>
+        {% else %}
+          <span class="badge badge-error">COMPILATION FAILED</span>
+        {% endif %}
+        <span class="badge badge-purple">Engine Mode: {{ static_data.mode }}</span>
+      </div>
+      <h1 style="font-size: 1.75rem; font-weight: 800;">
+        Program {{ prog_sub.program_number }}: {{ prog_sub.filename }}
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Student: {{ prog_sub.submission.student.user.full_name if prog_sub.submission and prog_sub.submission.student else 'Student' }} | Overall Score: <strong>{{ static_analysis.score }}/100</strong>
+      </p>
+    </div>
+
+    <form action="/teacher/program/{{ prog_sub.id }}/analyze" method="POST">
+      <button type="submit" class="btn btn-primary">
+        ⚡ Re-run S0 Analysis
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Summary Metrics Bar -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+  <div class="glass-panel" style="padding: 1.25rem;">
+    <h4 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Warnings / Errors</h4>
+    <p style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-top: 0.25rem;">
+      <span style="color: var(--status-warning);">{{ static_data.compilation.warnings_count }} Warn</span> / 
+      <span style="color: var(--status-error);">{{ static_data.compilation.errors_count }} Err</span>
+    </p>
+  </div>
+
+  <div class="glass-panel" style="padding: 1.25rem;">
+    <h4 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Test Vector Matrix</h4>
+    <p style="font-size: 1.25rem; font-weight: 700; color: var(--status-success); margin-top: 0.25rem;">
+      {{ static_data.tests.passed }} / {{ static_data.tests.total }} Passed
+    </p>
+  </div>
+
+  <div class="glass-panel" style="padding: 1.25rem;">
+    <h4 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Cyclomatic Complexity</h4>
+    <p style="font-size: 1.25rem; font-weight: 700; color: var(--accent-cyan); margin-top: 0.25rem;">
+      {{ static_data.ast_metrics.cyclomatic_complexity }} (LOC: {{ static_data.ast_metrics.loc }})
+    </p>
+  </div>
+
+  <div class="glass-panel" style="padding: 1.25rem;">
+    <h4 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Canonical Similarity</h4>
+    <p style="font-size: 1.25rem; font-weight: 700; color: var(--accent-indigo); margin-top: 0.25rem;">
+      {{ (static_data.similarity.jaccard_baseline * 100) | round(1) }}%
+    </p>
+  </div>
+</div>
+
+<!-- Tabs: Compiler Output, Test Vectors, AST Metrics, Raw static.json -->
+<div class="glass-panel" style="padding: 1.5rem;">
+  <div id="s0_report_tabs">
+    <div class="tabs-header">
+      <button class="tab-btn active" data-tab="tab_build" onclick="switchTab('s0_report_tabs', 'tab_build')">Compiler Log &amp; Warnings</button>
+      <button class="tab-btn" data-tab="tab_tests" onclick="switchTab('s0_report_tabs', 'tab_tests')">Test Execution Matrix</button>
+      <button class="tab-btn" data-tab="tab_ast" onclick="switchTab('s0_report_tabs', 'tab_ast')">AST &amp; Sanitizer Metrics</button>
+      <button class="tab-btn" data-tab="tab_raw" onclick="switchTab('s0_report_tabs', 'tab_raw')">Normalized static.json</button>
+    </div>
+
+    <!-- Tab 1: Build Output -->
+    <div id="tab_build" class="tab-content active">
+      <h3 style="font-size: 1rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">GCC Compilation Build Output</h3>
+      <div class="code-panel">
+        <pre>{{ static_data.compilation.raw_output }}</pre>
+      </div>
+    </div>
+
+    <!-- Tab 2: Test Matrix -->
+    <div id="tab_tests" class="tab-content">
+      <div class="dense-table-container">
+        <table class="dense-table">
+          <thead>
+            <tr>
+              <th>Test ID</th>
+              <th>Status</th>
+              <th>Expected Output</th>
+              <th>Actual Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in static_data.tests.details %}
+            <tr>
+              <td>#{{ t.test_id }}</td>
+              <td>
+                {% if t.passed %}
+                  <span class="badge badge-success">PASSED</span>
+                {% else %}
+                  <span class="badge badge-error">FAILED</span>
+                {% endif %}
+              </td>
+              <td><code style="color: var(--accent-cyan);">{{ t.expected_output }}</code></td>
+              <td><code style="color: var(--text-primary);">{{ t.actual_output if t.actual_output is defined else t.error }}</code></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No test vectors registered for this program.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 3: AST & Sanitizer -->
+    <div id="tab_ast" class="tab-content">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div class="glass-panel" style="padding: 1rem;">
+          <h4 style="color: var(--accent-cyan); font-size: 0.9rem; margin-bottom: 0.75rem;">Sanitizer Flags</h4>
+          <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">
+            AddressSanitizer (ASan): 
+            {% if static_data.sanitizers.asan_clean %}<span class="badge badge-success">CLEAN</span>{% else %}<span class="badge badge-error">LEAK / ERROR</span>{% endif %}
+          </p>
+          <p style="font-size: 0.9rem;">
+            UB Sanitizer (UBSan): 
+            {% if static_data.sanitizers.ubsan_clean %}<span class="badge badge-success">CLEAN</span>{% else %}<span class="badge badge-error">UB DETECTED</span>{% endif %}
+          </p>
+        </div>
+
+        <div class="glass-panel" style="padding: 1rem;">
+          <h4 style="color: var(--accent-indigo); font-size: 0.9rem; margin-bottom: 0.75rem;">AST Structure</h4>
+          <ul style="font-size: 0.875rem; color: var(--text-secondary); padding-left: 1.25rem;">
+            <li>Lines of Code (LOC): {{ static_data.ast_metrics.loc }}</li>
+            <li>Function Count: {{ static_data.ast_metrics.function_count }}</li>
+            <li>Max Nesting Depth: {{ static_data.ast_metrics.max_nesting_depth }}</li>
+            <li>Loop Count: {{ static_data.ast_metrics.loop_count }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Raw JSON -->
+    <div id="tab_raw" class="tab-content">
+      <div class="code-panel">
+        <pre>{{ static_data | tojson(indent=2) }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

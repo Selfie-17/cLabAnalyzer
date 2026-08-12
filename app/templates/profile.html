@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">User Profile</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Authenticated user account details and role permissions.</p>
+    </div>
+    <span class="badge badge-indigo" style="font-size: 0.85rem; padding: 0.35rem 0.85rem;">{{ user.role.value }}</span>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color);">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800;">
+        {{ user.full_name[:1].upper() if user.full_name else 'U' }}
+      </div>
+      <div>
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">{{ user.full_name }}</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">{{ user.email }}</p>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+      <div>
+        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">User ID</div>
+        <div style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-top: 0.25rem; font-family: var(--font-mono);">{{ user.id }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Role</div>
+        <div style="font-size: 0.9rem; font-weight: 600; color: var(--accent-blue); margin-top: 0.25rem;">{{ user.role.value }}</div>
+      </div>
+      <div>
+        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Account Status</div>
+        <div style="margin-top: 0.25rem;">
+          {% if user.is_active %}
+            <span class="badge badge-success">Active</span>
+          {% else %}
+            <span class="badge badge-error">Inactive</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if user.student_profile %}
+  <div class="glass-panel" style="padding: 1.75rem; margin-bottom: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Student Details</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Roll Number:</span>
+        <strong style="color: var(--text-primary); font-family: var(--font-mono); display: block;">{{ user.student_profile.roll_number }}</strong>
+      </div>
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Section:</span>
+        <strong style="color: var(--text-primary); display: block;">{{ user.student_profile.section }}</strong>
+      </div>
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Batch Year:</span>
+        <strong style="color: var(--text-primary); display: block;">{{ user.student_profile.batch_year }}</strong>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if user.teacher_profile %}
+  <div class="glass-panel" style="padding: 1.75rem; margin-bottom: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Teacher Details</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Department:</span>
+        <strong style="color: var(--text-primary); display: block;">{{ user.teacher_profile.department }}</strong>
+      </div>
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Designation:</span>
+        <strong style="color: var(--text-primary); display: block;">{{ user.teacher_profile.designation }}</strong>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if user.coordinator_profile %}
+  <div class="glass-panel" style="padding: 1.75rem; margin-bottom: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Coordinator Details</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">Department:</span>
+        <strong style="color: var(--text-primary); display: block;">{{ user.coordinator_profile.department }}</strong>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div style="display: flex; gap: 1rem;">
+    <a href="/logout" class="btn btn-secondary">
+      Logout
+    </a>
+  </div>
+</div>
+{% endblock %}

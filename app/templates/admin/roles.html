@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Roles &amp; Permissions | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">Roles &amp; Permissions Matrix</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">System roles, access control boundaries, and capability enforcement.</p>
+    </div>
+    <span class="badge badge-error">System Admin</span>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-primary);">Application Role Capabilities</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+      <div style="padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px;">
+        <span class="badge badge-blue" style="margin-bottom: 0.5rem;">STUDENT</span>
+        <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Student Portal</strong>
+        <p style="font-size: 0.8rem; color: var(--text-secondary);">Submit lab work, view personal evaluations, view viva sheets, view student report.</p>
+      </div>
+      <div style="padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px;">
+        <span class="badge badge-indigo" style="margin-bottom: 0.5rem;">TEACHER</span>
+        <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Teacher Console</strong>
+        <p style="font-size: 0.8rem; color: var(--text-secondary);">Create P0 problem packs, review submissions, conduct vivas, perform grade overrides.</p>
+      </div>
+      <div style="padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px;">
+        <span class="badge badge-warning" style="margin-bottom: 0.5rem;">COORDINATOR</span>
+        <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Coordinator Hub</strong>
+        <p style="font-size: 0.8rem; color: var(--text-secondary);">Cohort-wide analytics, concept health, section performance comparisons, similarity clusters.</p>
+      </div>
+      <div style="padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px;">
+        <span class="badge badge-error" style="margin-bottom: 0.5rem;">ADMIN</span>
+        <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">System Administration</strong>
+        <p style="font-size: 0.8rem; color: var(--text-secondary);">User accounts, system health, AI provider monitoring, audit logs, background jobs.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

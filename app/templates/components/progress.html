@@ -1,0 +1,13 @@
+{% macro render_progress(percentage, label='') %}
+<div style="width: 100%;">
+  {% if label %}
+  <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.35rem;">
+    <span>{{ label }}</span>
+    <span style="font-family: var(--font-mono); font-weight: 600; color: var(--accent-cyan);">{{ percentage }}%</span>
+  </div>
+  {% endif %}
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" style="width: {{ percentage }}%"></div>
+  </div>
+</div>
+{% endmacro %}

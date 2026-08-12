@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Background Jobs Console | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+  <!-- Header -->
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">Background Jobs Console</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Monitor batch evaluation, re-evaluation jobs, and background pipeline processing tasks.</p>
+      </div>
+      <div>
+        {% if job %}
+          <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+            Job ID: <strong style="color: var(--accent-blue);">{{ job.id }}</strong> | Version Tag: <strong style="color: var(--text-primary);">{{ job.version_tag }}</strong>
+          </div>
+          {% if job.status == 'COMPLETED' %}
+            <span class="badge badge-success" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">JOB COMPLETED</span>
+          {% else %}
+            <span class="badge badge-warning" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">PROCESSING...</span>
+          {% endif %}
+        {% else %}
+          <span class="badge badge-indigo" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">SYSTEM READY</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions & Batch Trigger Form -->
+  <div class="glass-panel" style="padding: 1.5rem; margin-bottom: 2rem;">
+    <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem;">Trigger Batch Re-Evaluation</h2>
+    <form action="/admin/batch-reevaluate" method="POST" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 240px;">
+        <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 0.35rem;">Version Tag</label>
+        <input type="text" name="version_tag" value="v2.0-reeval" required class="form-control" style="width: 100%; padding: 0.55rem; border-radius: 6px; border: 1px solid var(--border-color);">
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.25rem; font-weight: 700;">
+        ⚡ Start Batch Re-evaluation
+      </button>
+    </form>
+  </div>
+
+  {% if job %}
+    <!-- Job Metadata & Metrics Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+      <div class="glass-panel" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Submissions</span>
+        <div style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary); margin-top: 0.35rem;">{{ job.total_submissions }}</div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Processed Count</span>
+        <div style="font-size: 1.75rem; font-weight: 800; color: var(--accent-blue); margin-top: 0.35rem;">{{ job.processed_count }}</div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Successful Re-Evals</span>
+        <div style="font-size: 1.75rem; font-weight: 800; color: #10B981; margin-top: 0.35rem;">{{ job.success_count }}</div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Overrides Preserved</span>
+        <div style="font-size: 1.75rem; font-weight: 800; color: #F59E0B; margin-top: 0.35rem;">{{ job.overrides_preserved_count }}</div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1.25rem;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Isolated Errors</span>
+        <div style="font-size: 1.75rem; font-weight: 800; color: #EF4444; margin-top: 0.35rem;">{{ job.error_count }}</div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="glass-panel" style="padding: 1.5rem; margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.9rem; font-weight: 700;">
+        <span>Pipeline Progress (Job ID: {{ job.id }})</span>
+        <span style="color: var(--accent-blue);">
+          {% if job.total_submissions > 0 %}
+            {{ "{:.1f}".format((job.processed_count / job.total_submissions) * 100) }}%
+          {% else %}
+            0%
+          {% endif %}
+        </span>
+      </div>
+      <div style="width: 100%; height: 10px; background: var(--bg-page); border-radius: 5px; overflow: hidden; border: 1px solid var(--border-color);">
+        <div style="height: 100%; background: var(--accent-blue); width: {% if job.total_submissions > 0 %}{{ (job.processed_count / job.total_submissions) * 100 }}{% else %}0{% endif %}%;"></div>
+      </div>
+    </div>
+
+    <!-- Execution Log Stream -->
+    <div class="glass-panel" style="padding: 1.5rem; margin-bottom: 2rem;">
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem;">Pipeline Execution Logs</h3>
+      <pre style="background: #1e293b; color: #f8fafc; padding: 1.25rem; border-radius: 6px; overflow-y: auto; max-height: 320px; font-size: 0.85rem; line-height: 1.5;">
+{% for log in job.logs %}
+{{ log }}
+{% endfor %}
+      </pre>
+    </div>
+  {% else %}
+    <!-- Empty State -->
+    <div class="glass-panel" style="padding: 4rem 2rem; text-align: center;">
+      <div style="font-size: 3rem; margin-bottom: 1rem;">🔄</div>
+      <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">No Background Jobs Found</h3>
+      <p style="color: var(--text-secondary); max-width: 450px; margin: 0 auto; font-size: 0.9rem;">
+        There are currently no active or historical batch re-evaluation jobs. You can initiate a new job above.
+      </p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 4rem auto; text-align: center;">
+  <div class="glass-panel" style="padding: 3rem 2rem;">
+    <div style="font-size: 3.5rem; margin-bottom: 1rem;">🔍</div>
+    <span class="badge badge-warning" style="margin-bottom: 1rem;">404 Not Found</span>
+    <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.75rem;">
+      Page Not Found
+    </h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 2rem;">
+      The requested page or endpoint does not exist or may have moved.
+    </p>
+
+    {% if user %}
+      {% set dash_url = "/" ~ user.role.value.lower() ~ "/dashboard" %}
+      <a href="{{ dash_url }}" class="btn btn-primary">
+        Return to My Dashboard
+      </a>
+    {% else %}
+      <a href="/login" class="btn btn-primary">
+        Return to Home Page
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

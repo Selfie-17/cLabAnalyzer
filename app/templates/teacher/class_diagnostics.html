@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Classroom Diagnostics - {{ class_group.name if class_group else 'Class Section' }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-100 flex items-center gap-3">
+                <span class="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg">🩺</span>
+                Classroom Diagnostics Dashboard
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Class Section: <span class="text-slate-200 font-bold">{{ class_group.name if class_group else 'N/A' }}</span> ({{ class_group.academic_term if class_group else 'Term' }})</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-semibold rounded-full">
+                A10 Classroom Diagnostician View
+            </span>
+        </div>
+    </div>
+
+    <!-- Section 1: Concept Heatmaps & Completeness -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Concept Heatmap Grid (2 Cols) -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-cyan-400">🔥</span> Concept Mastery Heatmap
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                {% for concept, score in analytics.concept_health.items() %}
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-200">{{ concept }}</span>
+                        {% if score >= 80 %}
+                            <span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold rounded">HEALTHY</span>
+                        {% elif score >= 60 %}
+                            <span class="px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold rounded">ATTENTION</span>
+                        {% else %}
+                            <span class="px-2 py-0.5 bg-rose-500/10 text-rose-400 border border-rose-500/20 font-bold rounded">CRITICAL</span>
+                        {% endif %}
+                    </div>
+                    <!-- Mastery Progress Bar -->
+                    <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+                        <div class="h-2 rounded-full {% if score >= 80 %}bg-emerald-500{% elif score >= 60 %}bg-amber-500{% else %}bg-rose-500{% endif %}" style="width: {{ score }}%;"></div>
+                    </div>
+                    <div class="text-right text-[11px] font-mono text-slate-400">{{ score }}% Mastery</div>
+                </div>
+                {% else %}
+                <div class="col-span-2 text-slate-500 text-center py-4">No concept health metrics available.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Submission Completeness Metrics (1 Col) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-emerald-400">📈</span> Completeness Metrics
+            </h2>
+
+            <div class="space-y-3 text-xs">
+                {% if analytics.submission_completeness %}
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                    <span class="text-slate-400">Total Enrolled Students</span>
+                    <span class="text-slate-200 font-bold text-sm">{{ analytics.submission_completeness.enrolled_count }}</span>
+                </div>
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                    <span class="text-slate-400">Submissions Completed</span>
+                    <span class="text-emerald-400 font-bold text-sm">{{ analytics.submission_completeness.submitted_count }}</span>
+                </div>
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                    <span class="text-slate-400">Submission Rate</span>
+                    <span class="text-cyan-400 font-bold text-sm">{{ analytics.submission_completeness.completion_rate }}%</span>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-center py-4">Completeness data pending.</div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Section 2: Pitfalls & Weak Concepts -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Pitfall Distribution Radar -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-amber-400">⚠️</span> Pitfall Distribution
+            </h2>
+
+            <div class="space-y-2.5 text-xs">
+                {% for item in analytics.pitfall_distribution %}
+                <div class="bg-slate-950/70 p-3 rounded-lg border border-slate-800 space-y-1">
+                    <div class="flex justify-between font-semibold">
+                        <span class="text-slate-200">{{ item.pitfall }}</span>
+                        <span class="text-amber-400 font-mono">{{ item.percentage }}% ({{ item.count }} occurrences)</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-center py-4">No recurring pitfalls flagged.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Weak Concepts List -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-rose-400">🚨</span> Weak Concepts Needing Review
+            </h2>
+
+            <div class="space-y-2 text-xs">
+                {% for concept in analytics.weak_concepts %}
+                <div class="bg-slate-950/70 p-3 rounded-lg border border-rose-500/20 flex items-center gap-3">
+                    <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                    <span class="font-bold text-rose-200">{{ concept }}</span>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-center py-4">No weak concepts identified.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Section 3: At-Risk Students Table -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+        <div class="p-4 bg-slate-950/60 border-b border-slate-800 flex justify-between items-center">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+                <span class="text-rose-400">👥</span> At-Risk Student Roster
+            </h2>
+            <span class="text-xs text-slate-500">Targeted Interventions</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300">
+                <thead class="bg-slate-950/90 text-xs uppercase text-slate-400 border-b border-slate-800">
+                    <tr>
+                        <th class="px-6 py-3">Student Name</th>
+                        <th class="px-6 py-3">Risk Level</th>
+                        <th class="px-6 py-3">Weak Concepts</th>
+                        <th class="px-6 py-3">Recommended Teacher Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 text-xs">
+                    {% for student in analytics.at_risk_students %}
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="px-6 py-3.5 font-semibold text-slate-200">{{ student.student_name }}</td>
+                        <td class="px-6 py-3.5">
+                            <span class="px-2.5 py-1 bg-rose-500/10 text-rose-400 border border-rose-500/20 font-bold text-[10px] rounded-md">
+                                HIGH (Score: {{ student.risk_score }})
+                            </span>
+                        </td>
+                        <td class="px-6 py-3.5 text-slate-400">{{ student.weak_concepts | join(', ') }}</td>
+                        <td class="px-6 py-3.5 text-cyan-300 font-medium">{{ student.recommended_action }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-8 text-center text-slate-500">No students currently flagged at risk.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Section 4: Recommended Pedagogical Interventions -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+        <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+            <span class="text-indigo-400">💡</span> Recommended Instructional Interventions
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            {% for item in analytics.recommended_interventions %}
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-indigo-500/20 space-y-2">
+                <div class="flex justify-between items-center text-indigo-300 font-bold">
+                    <span>Intervention #{{ loop.index }}</span>
+                    <span class="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 text-[10px] rounded">Action Item</span>
+                </div>
+                <p class="text-slate-300 leading-relaxed">{{ item }}</p>
+            </div>
+            {% else %}
+            <div class="col-span-2 text-slate-500 text-center py-4">No interventions recommended.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Section 5: Weekly Trend Graph Timeline -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+        <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+            <span class="text-cyan-400">📅</span> Weekly Concept Health Trends
+        </h2>
+
+        <div class="space-y-3 text-xs">
+            {% for trend in analytics.weekly_trends %}
+            <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                <div>
+                    <span class="font-bold text-slate-200">{{ trend.week }}</span>
+                    <span class="text-slate-500 text-[11px] block">Average Mastery: {{ trend.avg_mastery }}%</span>
+                </div>
+                <span class="px-2.5 py-1 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono text-[10px] font-bold rounded">
+                    Status: {{ trend.status }}
+                </span>
+            </div>
+            {% else %}
+            <div class="text-slate-500 text-center py-4">No weekly trends available.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

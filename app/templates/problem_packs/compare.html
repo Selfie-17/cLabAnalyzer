@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Version Payload | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <a href="/teacher/problem-packs/{{ pack.id }}" style="color: var(--accent-cyan); text-decoration: none; font-size: 0.85rem; font-weight: 600;">
+    &larr; Back to Problem Pack Details
+  </a>
+  <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem;">
+    <h1 style="font-size: 1.75rem; font-weight: 800;">{{ pack.title }}</h1>
+    <span class="badge badge-purple">Version {{ selected_version.version_number }}</span>
+  </div>
+  <p style="color: var(--text-secondary); font-size: 0.9rem;">
+    Inspecting payload JSON snapshot for Version {{ selected_version.version_number }}. Created at {{ selected_version.created_at.strftime('%Y-%m-%d %H:%M:%S') }}.
+  </p>
+</div>
+
+<div class="glass-panel" style="padding: 1.5rem;">
+  <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--accent-cyan);">Payload JSON Definition</h3>
+  <div class="code-panel">
+    <pre>{{ selected_version.payload_json | tojson(indent=2) }}</pre>
+  </div>
+</div>
+{% endblock %}

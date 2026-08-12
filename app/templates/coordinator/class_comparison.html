@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Class Comparison | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">Class Comparison</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Comparative performance metrics across lab sections and cohorts.</p>
+    </div>
+    <span class="badge badge-indigo">Coordinator Hub</span>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-primary);">Active Class Sections</h3>
+    {% if class_groups %}
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+        {% for cls in class_groups %}
+        <div style="padding: 1.5rem; border: 1px solid var(--border-color); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <strong style="color: var(--text-primary); font-size: 1.1rem;">{{ cls.name }}</strong>
+            <span class="badge badge-blue">{{ cls.code }}</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem;">Term: {{ cls.academic_term or 'Fall 2026' }}</p>
+          <a href="/coordinator/cohort-diagnostics" class="btn btn-secondary btn-sm">View Diagnostics</a>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 3rem 1rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⚖️</div>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">No class groups configured yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

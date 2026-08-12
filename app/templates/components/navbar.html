@@ -1,0 +1,24 @@
+<header class="header-nav">
+  <a href="/" class="brand-logo">
+    <div class="brand-icon">C</div>
+    <span>C Lab Evaluator</span>
+  </a>
+
+  <div style="display: flex; align-items: center; gap: 1.5rem;">
+    {% if user %}
+      <span class="badge badge-cyan">{{ user.role.value }}</span>
+      <span style="font-size: 0.9rem; color: var(--text-primary); font-weight: 600;">
+        {{ user.full_name }}
+      </span>
+      <a href="/logout" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+        Sign Out
+      </a>
+    {% else %}
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/login" class="nav-link">Sign In</a></li>
+        <li><a href="/register" class="nav-link">Register</a></li>
+      </ul>
+    {% endif %}
+  </div>
+</header>

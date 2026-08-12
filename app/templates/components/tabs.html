@@ -1,0 +1,16 @@
+{% macro render_tabs(container_id, tab_items) %}
+<div id="{{ container_id }}">
+  <div class="tabs-header">
+    {% for tab in tab_items %}
+    <button class="tab-btn {% if loop.first %}active{% endif %}" data-tab="{{ tab.id }}" onclick="switchTab('{{ container_id }}', '{{ tab.id }}')">
+      {{ tab.label }}
+    </button>
+    {% endfor %}
+  </div>
+  {% for tab in tab_items %}
+  <div id="{{ tab.id }}" class="tab-content {% if loop.first %}active{% endif %}">
+    {{ tab.content | safe }}
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}

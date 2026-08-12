@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% import "components/modal.html" as modal_comp %}
+{% import "components/card.html" as card_comp %}
+{% import "components/badge.html" as badge_comp %}
+{% import "components/table.html" as table_comp %}
+{% import "components/tabs.html" as tabs_comp %}
+{% import "components/progress.html" as progress_comp %}
+{% import "components/empty_state.html" as empty_comp %}
+
+{% block title %}UI Design System | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">Module 3 Design System</span>
+  <h1 style="font-size: 2rem; font-weight: 800;">Jinja2 Component Library</h1>
+  <p style="color: var(--text-secondary); font-size: 0.95rem;">
+    Reusable Obsidian IDE-grade UI components for FastAPI server-rendered views.
+  </p>
+</div>
+
+<!-- 1. Badges -->
+<div style="margin-bottom: 2.5rem;">
+  <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">1. Status Badges</h2>
+  <div class="glass-panel" style="padding: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+    {{ badge_comp.render_badge("Success Pass", "success") }}
+    {{ badge_comp.render_badge("Warning UB", "warning") }}
+    {{ badge_comp.render_badge("Error Failed", "error") }}
+    {{ badge_comp.render_badge("Info Processing", "info") }}
+    {{ badge_comp.render_badge("Cyan S0 Analysis", "cyan") }}
+    {{ badge_comp.render_badge("Indigo Agent A2", "indigo") }}
+    {{ badge_comp.render_badge("Purple Viva Composer", "purple") }}
+  </div>
+</div>
+
+<!-- 2. Progress Bars -->
+<div style="margin-bottom: 2.5rem;">
+  <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">2. Progress Bars</h2>
+  <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem;">
+    {{ progress_comp.render_progress(85, "Compilation & Test Suite Pass Rate") }}
+    {{ progress_comp.render_progress(42, "Evaluation Pipeline Completion") }}
+  </div>
+</div>
+
+<!-- 3. Cards -->
+<div style="margin-bottom: 2.5rem;">
+  <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">3. Glass Panel Cards</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    {% call card_comp.render_card("S0 Compiler Analysis", "GCC 13.2 - Wall -Wextra", "COMPLETED", "success") %}
+      <div class="code-panel">
+        gcc -O2 -Wall main.c -o prog<br>
+        [OK] 0 Errors, 0 Warnings, ASan Clean
+      </div>
+    {% endcall %}
+
+    {% call card_comp.render_card("A1 Standards Auditor", "PEP/C Compliance Check", "PASSED", "cyan") %}
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Style Score: <strong>96/100</strong>. Memory management standard strictly followed.
+      </p>
+    {% endcall %}
+  </div>
+</div>
+
+<!-- 4. Dense Data Table -->
+<div style="margin-bottom: 2.5rem;">
+  <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">4. Dense Data Table</h2>
+  {% set headers = ["Student ID", "Program", "Compiler", "Tests", "Capability Band", "Action"] %}
+  {% set rows = [
+    ["CS2026-001", "P1: Binary Search", '<span class="badge badge-success">0 Err</span>', "10/10 Passed", '<span class="badge badge-indigo">PRO</span>', '<button class="btn btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.75rem;">Inspect</button>'],
+    ["CS2026-002", "P2: Linked List", '<span class="badge badge-warning">2 Warn</span>', "8/10 Passed", '<span class="badge badge-cyan">INTERMEDIATE</span>', '<button class="btn btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.75rem;">Inspect</button>']
+  ] %}
+  {{ table_comp.render_dense_table(headers, rows) }}
+</div>
+
+<!-- 5. Interactive Tabs -->
+<div style="margin-bottom: 2.5rem;">
+  <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">5. Interactive Tabs</h2>
+  <div class="glass-panel" style="padding: 1.5rem;">
+    {% set tabs_data = [
+      {"id": "tab1", "label": "C Source Code", "content": '<div class="code-panel">#include &lt;stdio.h&gt;<br>int main() { printf("Hello C Lab!"); return 0; }</div>'},
+      {"id": "tab2", "label": "Static Output", "content": '<p style="color: var(--text-secondary);">Compilation log: Clean build. 0 warnings.</p>'},
+      {"id": "tab3", "label": "Agent Audit", "content": '<p style="color: var(--accent-cyan);">A2 Logic Examiner: Concept evidence verified.</p>'}
+    ] %}
+    {{ tabs_comp.render_tabs("demo_tabs", tabs_data) }}
+  </div>
+</div>
+
+<!-- 6. Modal Trigger & Dialog -->
+<div style="margin-bottom: 2.5rem;">
+  <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">6. Accessible Modal Dialog</h2>
+  <button onclick="openModal('demo_modal')" class="btn btn-primary">
+    Open Demo Modal Dialog
+  </button>
+</div>
+
+<!-- Render Modal -->
+{% set modal_content %}
+  <p>This is an accessible Jinja2 glassmorphism modal dialog. It supports custom content, backdrop blur, action buttons, and keyboard escape dismissal.</p>
+{% endset %}
+{% set modal_footer %}
+  <button onclick="closeModal('demo_modal')" class="btn btn-secondary">Cancel</button>
+  <button onclick="closeModal('demo_modal')" class="btn btn-primary">Confirm Action</button>
+{% endset %}
+
+{{ modal_comp.render_modal("demo_modal", "Confirm Manual Grade Override", modal_content, modal_footer) }}
+
+<!-- 7. Empty State -->
+<div style="margin-bottom: 2.5rem;">
+  <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">7. Empty State</h2>
+  {{ empty_comp.render_empty_state("No Appeals Pending", "There are currently no active student grade appeals requiring teacher review.", "📄", "View Submission History", "/student/dashboard") }}
+</div>
+{% endblock %}

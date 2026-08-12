@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}AI Provider Config | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">AI Provider Configuration</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Active LLM provider routing and model configuration.</p>
+    </div>
+    <span class="badge badge-error">System Admin</span>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-primary);">Primary LLM Pipeline</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;">Active Provider:</span>
+        <strong style="font-size: 1.1rem; color: var(--accent-blue); display: block; margin-top: 0.25rem;">{{ provider.upper() }}</strong>
+      </div>
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;">Primary Model:</span>
+        <strong style="font-size: 1.1rem; color: var(--text-primary); display: block; margin-top: 0.25rem;">{{ gemini_model }}</strong>
+      </div>
+      <div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;">API Key Configuration:</span>
+        <div style="margin-top: 0.35rem;">
+          {% if gemini_configured %}
+            <span class="badge badge-success">Configured: YES</span>
+          {% else %}
+            <span class="badge badge-error">Configured: NO</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

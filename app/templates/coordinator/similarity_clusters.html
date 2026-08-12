@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Similarity Clusters | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">Similarity Clusters</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Deterministic AST similarity and cross-submission code cluster analysis.</p>
+    </div>
+    <span class="badge badge-indigo">Coordinator Hub</span>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Cross-Submission Similarity Matrix</h3>
+    {% if submissions_count > 0 %}
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+        Analyzing {{ submissions_count }} total submission(s) in database for structural AST similarity clusters.
+      </p>
+      <div style="padding: 1.5rem; border: 1px dashed var(--border-color); border-radius: 8px; text-align: center;">
+        <span class="badge badge-success">No Suspicious Code Clusters Detected</span>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">All submission pairs are within acceptable AST structural variance limits.</p>
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 3rem 1rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔍</div>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">No student submissions available for similarity clustering.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

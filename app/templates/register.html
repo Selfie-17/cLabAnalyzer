@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto;">
+  <div class="glass-panel" style="padding: 2.5rem 2rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div class="brand-icon" style="width: 48px; height: 48px; font-size: 1.5rem; margin: 0 auto 1rem auto;">C</div>
+      <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">Create Account</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Register for the C Lab Automated Evaluation Platform</p>
+    </div>
+
+    {% if error %}
+      <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--status-error); color: #991b1b; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1.5rem;">
+        ⚠️ {{ error }}
+      </div>
+    {% endif %}
+
+    <form action="/register" method="POST" style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <div>
+        <label for="full_name" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Full Name</label>
+        <input type="text" id="full_name" name="full_name" required placeholder="John Doe" class="form-control" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); font-size: 0.9rem;">
+      </div>
+
+      <div>
+        <label for="email" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Email Address</label>
+        <input type="email" id="email" name="email" required placeholder="user@univ.edu" class="form-control" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); font-size: 0.9rem;">
+      </div>
+
+      <div>
+        <label for="password" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Password</label>
+        <input type="password" id="password" name="password" required placeholder="••••••••" class="form-control" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); font-size: 0.9rem;">
+      </div>
+
+      <div>
+        <label for="role" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Account Role</label>
+        <select id="role" name="role" class="form-control" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); font-size: 0.9rem;">
+          <option value="STUDENT" selected>Student</option>
+          <option value="TEACHER">Teacher</option>
+          <option value="COORDINATOR">Coordinator</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="roll_number" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Roll Number (For Students)</label>
+        <input type="text" id="roll_number" name="roll_number" placeholder="e.g. CS2026-042" class="form-control" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); font-size: 0.9rem;">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; font-weight: 700; margin-top: 0.5rem;">
+        Create Account &amp; Sign In
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+      <span style="font-size: 0.85rem; color: var(--text-secondary);">Already have an account?</span>
+      <a href="/login" style="font-size: 0.85rem; font-weight: 700; color: var(--accent-blue); text-decoration: none; margin-left: 0.35rem;">Sign In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

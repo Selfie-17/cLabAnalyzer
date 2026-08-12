@@ -1,0 +1,1472 @@
+{% extends "base.html" %} {% block title %}Submission Inspector | {{ app_name
+}}{% endblock %} {% block content %}
+<div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem">
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    "
+  >
+    <div>
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          margin-bottom: 0.5rem;
+        "
+      >
+        <span class="badge badge-cyan">Submission {{ sub.id[:8] }}</span>
+        {% set status_str = sub.status.value if sub.status.value is defined else
+        sub.status %} {% if status_str == 'COMPLETED' %}
+        <span class="badge badge-success">COMPLETED</span>
+        {% elif status_str == 'QUEUED' %}
+        <span class="badge badge-info">QUEUED FOR S0</span>
+        {% else %}
+        <span class="badge badge-warning">{{ status_str }}</span>
+        {% endif %}
+      </div>
+      <h1 style="font-size: 1.75rem; font-weight: 800">
+        {{ sub.student.user.full_name if sub.student and sub.student.user else
+        'Student Submission' }}
+      </h1>
+      <p
+        style="
+          color: var(--text-secondary);
+          font-size: 0.875rem;
+          margin-top: 0.25rem;
+        "
+      >
+        Lab Round: {{ sub.lab_round.title if sub.lab_round else 'N/A' }} |
+        Submitted: {{ sub.submitted_at.strftime('%Y-%m-%d %H:%M:%S') if
+        sub.submitted_at and sub.submitted_at.strftime is defined else
+        sub.submitted_at }}
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Anomaly Alert Summary if any anomalies detected -->
+{% if anomalies %}
+<div class="flash-alert flash-alert-error" style="margin-bottom: 2rem">
+  <div>
+    <strong
+      >Submission Mapping Anomalies Detected ({{ anomalies | length }})</strong
+    >
+    <ul style="margin-top: 0.35rem; padding-left: 1.25rem; font-size: 0.85rem">
+      {% for anomaly in anomalies %}
+      <li><strong>{{ anomaly.type }}:</strong> {{ anomaly.message }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+<!-- Programs, Report, and Audit Tabs -->
+<div class="glass-panel" style="padding: 1.5rem">
+  <div id="sub_detail_tabs">
+    <div class="tabs-header">
+      <button
+        class="tab-btn active"
+        data-tab="tab_progs"
+        onclick="switchTab('sub_detail_tabs', 'tab_progs')"
+      >
+        Submitted C Source Code ({{ sub.programs | length }})
+      </button>
+      <button
+        class="tab-btn"
+        data-tab="tab_reports"
+        onclick="switchTab('sub_detail_tabs', 'tab_reports')"
+      >
+        Handwritten Report Pages ({{ sub.report_pages | length }})
+      </button>
+      <button
+        class="tab-btn"
+        data-tab="tab_a1_audit"
+        onclick="switchTab('sub_detail_tabs', 'tab_a1_audit')"
+      >
+        A1 Standards Audit
+      </button>
+      <button
+        class="tab-btn"
+        data-tab="tab_a2_audit"
+        onclick="switchTab('sub_detail_tabs', 'tab_a2_audit')"
+      >
+        A2 Logic Audit
+      </button>
+      <button
+        class="tab-btn"
+        data-tab="tab_a3_audit"
+        onclick="switchTab('sub_detail_tabs', 'tab_a3_audit')"
+      >
+        A3 Report &amp; Diagram OCR
+      </button>
+      {% if show_teacher_audits %}
+      <button
+        class="tab-btn"
+        data-tab="tab_a4_audit"
+        onclick="switchTab('sub_detail_tabs', 'tab_a4_audit')"
+      >
+        A4 Honesty / Consistency Auditor
+      </button>
+      <button
+        class="tab-btn"
+        data-tab="tab_a5_audit"
+        onclick="switchTab('sub_detail_tabs', 'tab_a5_audit')"
+      >
+        A5 Concept Prober
+      </button>
+      <button
+        class="tab-btn"
+        data-tab="tab_a6_audit"
+        onclick="switchTab('sub_detail_tabs', 'tab_a6_audit')"
+      >
+        A6 Novelty Assessor
+      </button>
+      {% endif %}
+    </div>
+
+    <!-- Tab 1: C Source Programs -->
+    <div id="tab_progs" class="tab-content active">
+      {% for prog in sub.programs %}
+      <div style="margin-bottom: 1.5rem">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+          "
+        >
+          <h3
+            style="font-size: 1rem; font-weight: 700; color: var(--accent-cyan)"
+          >
+            Program {{ prog.program_number }}: {{ prog.filename }}
+          </h3>
+          {% if prog.static_analysis %}
+          <a
+            href="/teacher/program/{{ prog.id }}/static-analysis"
+            class="btn btn-secondary"
+            style="font-size: 0.75rem"
+          >
+            🔍 View S0 Analysis
+          </a>
+          {% endif %}
+        </div>
+        <div class="code-panel">
+          <pre>{{ prog.source_code }}</pre>
+        </div>
+      </div>
+      {% else %}
+      <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+        No C source files attached.
+      </p>
+      {% endfor %}
+    </div>
+
+    <!-- Tab 2: Report Pages -->
+    <div id="tab_reports" class="tab-content">
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 1.5rem;
+        "
+      >
+        {% for page in sub.report_pages %}
+        <div class="glass-panel" style="padding: 1rem; text-align: center">
+          <h4
+            style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem"
+          >
+            Report Page {{ page.page_number }}
+          </h4>
+          <p
+            style="
+              font-size: 0.8rem;
+              color: var(--accent-indigo);
+              margin-bottom: 0.75rem;
+            "
+          >
+            Mapped to Program {{ page.mapped_program_number if
+            page.mapped_program_number else 'Unmapped' }}
+          </p>
+          <div
+            style="
+              background: rgba(0, 0, 0, 0.5);
+              padding: 2rem;
+              border-radius: var(--radius-sm);
+              color: var(--text-muted);
+              font-size: 0.85rem;
+            "
+          >
+            📷 Image: {{ page.image_path }}
+          </div>
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+          No report page images attached.
+        </p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Tab 3: A1 Standards Audit -->
+    <div id="tab_a1_audit" class="tab-content">
+      {% if a1_output %}
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 1.25rem;
+          margin-bottom: 1.5rem;
+        "
+      >
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Style Score
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--accent-cyan);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a1_output.style_score }} / 100
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Safety Score
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--status-success);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a1_output.safety_score }} / 100
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Maintainability Index
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--accent-purple);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a1_output.maintainability }}
+          </p>
+        </div>
+      </div>
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Line-Specific Code Corrections
+      </h4>
+      <div class="dense-table-container" style="margin-bottom: 1.5rem">
+        <table class="dense-table">
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th>Original Code</th>
+              <th>Suggested Fix</th>
+              <th>Rationale</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for corr in a1_output.line_specific_corrections %}
+            <tr>
+              <td>#{{ corr.line_number }}</td>
+              <td>
+                <code style="color: var(--status-error)"
+                  >{{ corr.original_line }}</code
+                >
+              </td>
+              <td>
+                <code style="color: var(--status-success)"
+                  >{{ corr.suggested_fix }}</code
+                >
+              </td>
+              <td style="font-size: 0.85rem">{{ corr.rationale }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td
+                colspan="4"
+                style="text-align: center; color: var(--text-muted)"
+              >
+                No corrections required.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+        A1 Standards Audit report not generated yet.
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Tab 4: A2 Logic Audit -->
+    <div id="tab_a2_audit" class="tab-content">
+      {% if a2_output %}
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 1.25rem;
+          margin-bottom: 1.5rem;
+        "
+      >
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Logic Score
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--accent-cyan);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a2_output.logic_score }} / 100
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Algorithm Correctness
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--status-success);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a2_output.algorithm_correctness }}
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Time / Space Complexity
+          </h4>
+          <p
+            style="
+              font-size: 1rem;
+              font-weight: 700;
+              color: var(--accent-indigo);
+              margin-top: 0.25rem;
+            "
+          >
+            Time: {{ a2_output.complexity_analysis.time_complexity if
+            a2_output.complexity_analysis else 'O(N)' }} | Space: {{
+            a2_output.complexity_analysis.space_complexity if
+            a2_output.complexity_analysis else 'O(1)' }}
+          </p>
+        </div>
+      </div>
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Edge-Case Handling Matrix
+      </h4>
+      <div class="dense-table-container" style="margin-bottom: 1.5rem">
+        <table class="dense-table">
+          <thead>
+            <tr>
+              <th>Edge Case Scenario</th>
+              <th>Status</th>
+              <th>Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ec in a2_output.edge_case_handling %}
+            <tr>
+              <td>{{ ec.case_description }}</td>
+              <td>
+                {% if ec.handled %}
+                <span class="badge badge-success">HANDLED</span>
+                {% else %}
+                <span class="badge badge-error">UNHANDLED</span>
+                {% endif %}
+              </td>
+              <td><span class="badge badge-purple">{{ ec.impact }}</span></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td
+                colspan="3"
+                style="text-align: center; color: var(--text-muted)"
+              >
+                No edge cases evaluated.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+        A2 Logic Audit report not generated yet.
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Tab 5: A3 Report & Diagram OCR -->
+    <div id="tab_a3_audit" class="tab-content">
+      {% if a3_output %}
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 1.25rem;
+          margin-bottom: 1.5rem;
+        "
+      >
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Implementation Mode
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--accent-indigo);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a3_output.implementation_mode }}
+          </p>
+          <p
+            style="
+              font-size: 0.78rem;
+              color: var(--text-muted);
+              margin-top: 0.4rem;
+            "
+          >
+            {{ a3_output.backend_name }}
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            OCR Score
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--accent-cyan);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a3_output.ocr_score }} / 100
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Confidence
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--status-success);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ (a3_output.confidence * 100) | round(1) }}%
+          </p>
+          <p
+            style="
+              font-size: 0.78rem;
+              color: var(--text-muted);
+              margin-top: 0.4rem;
+            "
+          >
+            {% if a3_output.human_review_required %}Teacher review required{%
+            else %}Below-review gate cleared{% endif %}
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Diagram Type
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--accent-purple);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a3_output.diagram_type }}
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Diagram-Code Consistency
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--status-success);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a3_output.diagram_code_consistency_score }} / 100
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Report Authenticity
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--accent-cyan);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a3_output.report_authenticity }}
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="padding: 1rem; margin-bottom: 1.5rem">
+        <h4
+          style="
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+          "
+        >
+          SIMULATION / REAL IMPLEMENTATION
+        </h4>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+          "
+        >
+          <div>
+            <p
+              style="
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                margin-bottom: 0.25rem;
+              "
+            >
+              Benchmark dataset
+            </p>
+            <p style="font-size: 0.9rem; color: var(--text-primary)">
+              {{ a3_output.benchmark.dataset_label }}
+            </p>
+          </div>
+          <div>
+            <p
+              style="
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                margin-bottom: 0.25rem;
+              "
+            >
+              Selected for production
+            </p>
+            <p style="font-size: 0.9rem; color: var(--text-primary)">
+              {{ 'Yes' if a3_output.benchmark.selected_for_production else 'No'
+              }}
+            </p>
+          </div>
+          <div>
+            <p
+              style="
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                margin-bottom: 0.25rem;
+              "
+            >
+              Retry passes
+            </p>
+            <p style="font-size: 0.9rem; color: var(--text-primary)">
+              {{ a3_output.retry_count }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Transcribed Handwritten Text
+      </h4>
+      <div
+        style="
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          margin-bottom: 1.5rem;
+        "
+      >
+        {% if a3_output.transcribed_text is mapping %} {% for page_num, text in
+        a3_output.transcribed_text.items() %}
+        <div class="glass-panel" style="padding: 1rem">
+          <h5
+            style="
+              font-size: 0.85rem;
+              font-weight: 700;
+              color: var(--accent-indigo);
+              margin-bottom: 0.5rem;
+            "
+          >
+            Page {{ page_num }} Transcription:
+          </h5>
+          <pre
+            style="
+              white-space: pre-wrap;
+              font-family: monospace;
+              font-size: 0.85rem;
+              color: var(--text-primary);
+            "
+          >
+{{ text }}</pre
+          >
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center">
+          No transcriptions available.
+        </p>
+        {% endfor %} {% else %}
+        <p style="color: var(--text-muted); text-align: center">
+          No transcriptions available.
+        </p>
+        {% endif %}
+      </div>
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Page Analyses
+      </h4>
+      <div class="dense-table-container" style="margin-bottom: 1.5rem">
+        <table class="dense-table">
+          <thead>
+            <tr>
+              <th>Page</th>
+              <th>Program</th>
+              <th>Confidence</th>
+              <th>Transcription</th>
+              <th>Ambiguities</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for analysis in a3_output.page_analyses %}
+            <tr>
+              <td>#{{ analysis.page_number }}</td>
+              <td>{{ analysis.program }}</td>
+              <td>{{ (analysis.confidence * 100) | round(1) }}%</td>
+              <td style="font-size: 0.8rem">{{ analysis.transcription }}</td>
+              <td style="font-size: 0.8rem">
+                {% if analysis.ambiguities %} {{ analysis.ambiguities | join(';
+                ') }} {% else %} None {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td
+                colspan="5"
+                style="text-align: center; color: var(--text-muted)"
+              >
+                No page analyses available.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if a3_output.ambiguities %}
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Ambiguities
+      </h4>
+      <div class="glass-panel" style="padding: 1rem; margin-bottom: 1.5rem">
+        <ul
+          style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary)"
+        >
+          {% for ambiguity in a3_output.ambiguities %}
+          <li>{{ ambiguity }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %} {% if a3_output.notes %}
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Implementation Notes
+      </h4>
+      <div class="glass-panel" style="padding: 1rem; margin-bottom: 1.5rem">
+        <ul
+          style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary)"
+        >
+          {% for note in a3_output.notes %}
+          <li>{{ note }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Discrepancies
+      </h4>
+      <div class="dense-table-container" style="margin-bottom: 1.5rem">
+        <table class="dense-table">
+          <thead>
+            <tr>
+              <th>Page</th>
+              <th>Type</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for discrepancy in a3_output.discrepancies %}
+            <tr>
+              <td>#{{ discrepancy.page_number }}</td>
+              <td>{{ discrepancy.discrepancy_type }}</td>
+              <td>{{ discrepancy.description }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td
+                colspan="3"
+                style="text-align: center; color: var(--text-muted)"
+              >
+                No discrepancies detected.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+        A3 Report &amp; Diagram OCR report not generated yet.
+      </p>
+      {% endif %}
+    </div>
+
+    {% if show_teacher_audits %}
+    <!-- Tab 6: A4 Honesty / Consistency Auditor -->
+    <div id="tab_a4_audit" class="tab-content">
+      {% if a4_output %}
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 1.25rem;
+          margin-bottom: 1.5rem;
+        "
+      >
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Alignment
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--accent-cyan);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a4_output.alignment }}
+          </p>
+          <p
+            style="
+              font-size: 0.78rem;
+              color: var(--text-muted);
+              margin-top: 0.4rem;
+            "
+          >
+            Teacher-only review layer
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Review Priority
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--status-success);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a4_output.review_priority }}
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Confidence
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--accent-indigo);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ (a4_output.confidence * 100) | round(1) }}%
+          </p>
+        </div>
+      </div>
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Divergence Summary
+      </h4>
+      <div class="dense-table-container" style="margin-bottom: 1.5rem">
+        <table class="dense-table">
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Severity</th>
+              <th>Description</th>
+              <th>Evidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in a4_output.divergence %}
+            <tr>
+              <td>{{ item.source }}</td>
+              <td>{{ item.severity }}</td>
+              <td>{{ item.description }}</td>
+              <td style="font-size: 0.8rem">
+                {% if item.evidence %}{{ item.evidence | join('; ') }}{% else
+                %}None{% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td
+                colspan="4"
+                style="text-align: center; color: var(--text-muted)"
+              >
+                No divergences detected.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Verification Questions
+      </h4>
+      <div class="glass-panel" style="padding: 1rem; margin-bottom: 1.5rem">
+        <div style="display: flex; flex-direction: column; gap: 1rem">
+          {% for q in a4_output.verification_questions %}
+          <div class="glass-panel" style="padding: 0.9rem">
+            <p
+              style="
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                margin-bottom: 0.35rem;
+              "
+            >
+              {{ q.concept }}
+            </p>
+            <p
+              style="
+                font-size: 0.95rem;
+                font-weight: 700;
+                margin-bottom: 0.35rem;
+              "
+            >
+              {{ q.question }}
+            </p>
+            <p
+              style="
+                font-size: 0.82rem;
+                color: var(--text-secondary);
+                margin-bottom: 0.25rem;
+              "
+            >
+              <strong>Expected:</strong> {{ q.expected_answer }}
+            </p>
+            <p style="font-size: 0.8rem; color: var(--text-muted)">
+              <strong>Code ref:</strong> {{ q.code_reference }}
+            </p>
+          </div>
+          {% else %}
+          <p style="color: var(--text-muted); text-align: center">
+            No verification questions generated.
+          </p>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if a4_output.notes %}
+      <div class="glass-panel" style="padding: 1rem; margin-bottom: 1.5rem">
+        <h4
+          style="
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+          "
+        >
+          Notes
+        </h4>
+        <ul
+          style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary)"
+        >
+          {% for note in a4_output.notes %}
+          <li>{{ note }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %} {% else %}
+      <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+        A4 Honesty / Consistency Auditor report not generated yet.
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Tab 7: A5 Concept Prober -->
+    <div id="tab_a5_audit" class="tab-content">
+      {% if a5_output %}
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 1.25rem;
+          margin-bottom: 1.5rem;
+        "
+      >
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Question Count
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--accent-cyan);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a5_output.question_count }}
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Confidence
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--status-success);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ (a5_output.confidence * 100) | round(1) }}%
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Backend
+          </h4>
+          <p
+            style="
+              font-size: 1.05rem;
+              font-weight: 700;
+              color: var(--accent-indigo);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a5_output.backend_name }}
+          </p>
+        </div>
+      </div>
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Personalized Questions
+      </h4>
+      <div
+        style="
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          margin-bottom: 1.5rem;
+        "
+      >
+        {% for q in a5_output.questions %}
+        <div class="glass-panel" style="padding: 1rem">
+          <p
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+              margin-bottom: 0.35rem;
+            "
+          >
+            {{ q.concept }}
+          </p>
+          <p
+            style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.35rem"
+          >
+            {{ q.question }}
+          </p>
+          <p
+            style="
+              font-size: 0.82rem;
+              color: var(--text-secondary);
+              margin-bottom: 0.25rem;
+            "
+          >
+            <strong>Expected:</strong> {{ q.expected_answer }}
+          </p>
+          <p style="font-size: 0.8rem; color: var(--text-muted)">
+            <strong>Code ref:</strong> {{ q.code_reference }}
+          </p>
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+          No personalized questions generated.
+        </p>
+        {% endfor %}
+      </div>
+
+      {% if a5_output.personalization_summary %}
+      <div class="glass-panel" style="padding: 1rem; margin-bottom: 1.5rem">
+        <h4
+          style="
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+          "
+        >
+          Personalization Summary
+        </h4>
+        <ul
+          style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary)"
+        >
+          {% for line in a5_output.personalization_summary %}
+          <li>{{ line }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %} {% if a5_output.notes %}
+      <div class="glass-panel" style="padding: 1rem">
+        <h4
+          style="
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+          "
+        >
+          Notes
+        </h4>
+        <ul
+          style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary)"
+        >
+          {% for note in a5_output.notes %}
+          <li>{{ note }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %} {% else %}
+      <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+        A5 Concept Prober report not generated yet.
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Tab 8: A6 Novelty Assessor -->
+    <div id="tab_a6_audit" class="tab-content">
+      {% if a6_output %}
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 1.25rem;
+          margin-bottom: 1.5rem;
+        "
+      >
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Novelty Classification
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--accent-cyan);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ a6_output.novelty_classification }}
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Teacher Confirmation
+          </h4>
+          <p
+            style="
+              font-size: 1.25rem;
+              font-weight: 700;
+              color: var(--status-success);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ 'Required' if a6_output.teacher_confirmation_required else 'Not
+            required' }}
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 1.25rem">
+          <h4
+            style="
+              font-size: 0.8rem;
+              color: var(--text-muted);
+              text-transform: uppercase;
+            "
+          >
+            Confidence
+          </h4>
+          <p
+            style="
+              font-size: 1.5rem;
+              font-weight: 800;
+              color: var(--accent-indigo);
+              margin-top: 0.25rem;
+            "
+          >
+            {{ (a6_output.confidence * 100) | round(1) }}%
+          </p>
+        </div>
+      </div>
+
+      <h4
+        style="
+          font-size: 1rem;
+          color: var(--accent-cyan);
+          margin-bottom: 0.75rem;
+        "
+      >
+        Signals
+      </h4>
+      <div class="dense-table-container" style="margin-bottom: 1.5rem">
+        <table class="dense-table">
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th>Value</th>
+              <th>Explanation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for signal in a6_output.signals %}
+            <tr>
+              <td>{{ signal.signal }}</td>
+              <td>{{ signal.value }}</td>
+              <td>{{ signal.explanation }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td
+                colspan="3"
+                style="text-align: center; color: var(--text-muted)"
+              >
+                No novelty signals available.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="glass-panel" style="padding: 1rem; margin-bottom: 1.5rem">
+        <h4
+          style="
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+          "
+        >
+          Baseline vs Observed
+        </h4>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+          "
+        >
+          <div>
+            <p
+              style="
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                margin-bottom: 0.25rem;
+              "
+            >
+              Baseline
+            </p>
+            <pre
+              style="
+                white-space: pre-wrap;
+                font-size: 0.82rem;
+                color: var(--text-primary);
+              "
+            >
+{{ a6_output.baseline_summary | tojson(indent=2) }}</pre
+            >
+          </div>
+          <div>
+            <p
+              style="
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                margin-bottom: 0.25rem;
+              "
+            >
+              Observed
+            </p>
+            <pre
+              style="
+                white-space: pre-wrap;
+                font-size: 0.82rem;
+                color: var(--text-primary);
+              "
+            >
+{{ a6_output.observed_summary | tojson(indent=2) }}</pre
+            >
+          </div>
+        </div>
+      </div>
+
+      {% if a6_output.notes %}
+      <div class="glass-panel" style="padding: 1rem">
+        <h4
+          style="
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+          "
+        >
+          Notes
+        </h4>
+        <ul
+          style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary)"
+        >
+          {% for note in a6_output.notes %}
+          <li>{{ note }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %} {% else %}
+      <p style="color: var(--text-muted); text-align: center; padding: 2rem">
+        A6 Novelty Assessor report not generated yet.
+      </p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

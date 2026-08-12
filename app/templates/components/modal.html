@@ -1,0 +1,18 @@
+{% macro render_modal(modal_id, title, content_html='', footer_html='') %}
+<div id="{{ modal_id }}" class="modal-backdrop">
+  <div class="modal-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+      <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--text-primary);">{{ title }}</h3>
+      <button onclick="closeModal('{{ modal_id }}')" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
+    </div>
+    <div style="margin-bottom: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+      {{ content_html | safe }}
+    </div>
+    {% if footer_html %}
+    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+      {{ footer_html | safe }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}

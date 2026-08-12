@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <span class="badge badge-blue" style="margin-bottom: 0.5rem;">Role: Student</span>
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">Welcome, {{ user.full_name }}</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Roll Number: <strong>{{ student.roll_number if student else 'CS2026-001' }}</strong> | Section: <strong>{{ student.section if student else 'A' }}</strong>
+        </p>
+      </div>
+      <a href="/student/upload" class="btn btn-primary">
+        <span>📤</span> Submit Lab Work
+      </a>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="glass-panel" style="padding: 1.5rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Submissions</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-top: 0.5rem;">{{ sub_count }}</div>
+    </div>
+    <div class="glass-panel" style="padding: 1.5rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Evaluations Completed</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--accent-blue); margin-top: 0.5rem;">{{ sub_count }}</div>
+    </div>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+      <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">My Submissions</h2>
+      <a href="/student/submissions" class="btn btn-secondary btn-sm">View All Submissions</a>
+    </div>
+
+    {% if submissions %}
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">
+              <th style="padding: 0.75rem;">Submitted At</th>
+              <th style="padding: 0.75rem;">Lab Round</th>
+              <th style="padding: 0.75rem;">Status</th>
+              <th style="padding: 0.75rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sub in submissions %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 0.75rem; color: var(--text-secondary);">{{ sub.submitted_at.strftime('%Y-%m-%d %H:%M') if sub.submitted_at else 'Recent' }}</td>
+              <td style="padding: 0.75rem; font-weight: 600; color: var(--text-primary);">{{ sub.lab_round.title if sub.lab_round else 'Lab Submission' }}</td>
+              <td style="padding: 0.75rem;"><span class="badge badge-success">Evaluated</span></td>
+              <td style="padding: 0.75rem;">
+                <a href="/student/evaluation/{{ sub.id }}" class="btn btn-secondary btn-sm">View Results</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 3rem 1rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📤</div>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">No lab submissions found yet.</p>
+        <a href="/student/upload" class="btn btn-primary">Submit Your First Lab Work</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

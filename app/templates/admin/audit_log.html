@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Trail & Log Explorer - Admin Console{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-100 flex items-center gap-3">
+                <span class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">🛡️</span>
+                System Audit Trail & Log Explorer
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Real-time telemetry, agent execution logs, teacher override diffs, and LLM token usage auditing.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="px-3.5 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-lg flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Audit Stream Active
+            </span>
+        </div>
+    </div>
+
+    <!-- Summary Metrics Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex justify-between items-center">
+            <div>
+                <span class="text-slate-400 block font-semibold">Total Audit Events</span>
+                <span class="text-2xl font-bold text-slate-100 mt-1 block">{{ total_events }}</span>
+            </div>
+            <span class="p-3 bg-slate-800 text-slate-300 rounded-xl text-xl">📜</span>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex justify-between items-center">
+            <div>
+                <span class="text-slate-400 block font-semibold">Total Tokens Consumed</span>
+                <span class="text-2xl font-bold text-cyan-400 mt-1 block">{{ "{:,}".format(total_tokens) }}</span>
+            </div>
+            <span class="p-3 bg-cyan-500/10 text-cyan-400 rounded-xl text-xl">⚡</span>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex justify-between items-center">
+            <div>
+                <span class="text-slate-400 block font-semibold">Est. LLM Cost (USD)</span>
+                <span class="text-2xl font-bold text-emerald-400 mt-1 block">${{ "{:.4f}".format(total_cost) }}</span>
+            </div>
+            <span class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl text-xl">💵</span>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex justify-between items-center">
+            <div>
+                <span class="text-slate-400 block font-semibold">Active Filter</span>
+                <span class="text-sm font-bold text-indigo-400 mt-1 block truncate">
+                    {{ selected_event_type or selected_agent or 'All Audit Logs' }}
+                </span>
+            </div>
+            <span class="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl text-xl">🔍</span>
+        </div>
+    </div>
+
+    <!-- Log Filter Controls -->
+    <form method="GET" action="/admin/audit-log" class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-wrap items-center gap-4 text-xs">
+        <div>
+            <label class="text-slate-400 font-semibold block mb-1">Filter by Agent</label>
+            <select name="agent_name" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                <option value="">All Agents</option>
+                {% for ag in agents_list %}
+                <option value="{{ ag }}" {% if selected_agent == ag %}selected{% endif %}>{{ ag }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label class="text-slate-400 font-semibold block mb-1">Filter by Event Type</label>
+            <select name="event_type" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+                <option value="">All Event Types</option>
+                <option value="AGENT_RUN" {% if selected_event_type == 'AGENT_RUN' %}selected{% endif %}>Agent Execution</option>
+                <option value="TEACHER_ACTION" {% if selected_event_type == 'TEACHER_ACTION' %}selected{% endif %}>Teacher Action</option>
+                <option value="QUARANTINE" {% if selected_event_type == 'QUARANTINE' %}selected{% endif %}>Quarantine Event</option>
+            </select>
+        </div>
+
+        <div class="flex items-end gap-2 pt-5">
+            <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg transition shadow-md">
+                Apply Filters
+            </button>
+            <a href="/admin/audit-log" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg transition border border-slate-700">
+                Reset
+            </a>
+        </div>
+    </form>
+
+    <!-- Audit Log Table -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+        <div class="p-4 bg-slate-950/60 border-b border-slate-800 flex justify-between items-center">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+                <span class="text-cyan-400">📋</span> Audit Telemetry Log Stream
+            </h2>
+            <span class="text-xs text-slate-500">Showing {{ entries | length }} log records</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300">
+                <thead class="bg-slate-950/90 text-xs uppercase text-slate-400 border-b border-slate-800">
+                    <tr>
+                        <th class="px-6 py-3">Timestamp</th>
+                        <th class="px-6 py-3">Event Type</th>
+                        <th class="px-6 py-3">Agent / Actor</th>
+                        <th class="px-6 py-3">Submission ID</th>
+                        <th class="px-6 py-3">Description</th>
+                        <th class="px-6 py-3">Tokens / Cost</th>
+                        <th class="px-6 py-3">Override Diff</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 text-xs">
+                    {% for entry in entries %}
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="px-6 py-3.5 font-mono text-slate-400 text-[11px]">
+                            {{ entry.timestamp.strftime('%Y-%m-%d %H:%M:%S') if entry.timestamp else 'N/A' }}
+                        </td>
+                        <td class="px-6 py-3.5">
+                            {% if entry.event_type == 'AGENT_RUN' %}
+                                <span class="px-2.5 py-0.5 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-bold text-[10px] rounded">AGENT RUN</span>
+                            {% elif entry.event_type == 'TEACHER_ACTION' %}
+                                <span class="px-2.5 py-0.5 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold text-[10px] rounded">TEACHER ACTION</span>
+                            {% elif entry.event_type == 'QUARANTINE' %}
+                                <span class="px-2.5 py-0.5 bg-rose-500/10 text-rose-400 border border-rose-500/20 font-bold text-[10px] rounded animate-pulse">QUARANTINE</span>
+                            {% else %}
+                                <span class="px-2.5 py-0.5 bg-slate-500/10 text-slate-400 border border-slate-500/20 font-bold text-[10px] rounded">SYSTEM</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-3.5 font-semibold text-slate-200">
+                            {{ entry.agent_name or entry.teacher_name or 'System Automated' }}
+                        </td>
+                        <td class="px-6 py-3.5 font-mono text-cyan-400 text-[11px]">
+                            #{{ entry.submission_id[0:8] if entry.submission_id else 'N/A' }}
+                        </td>
+                        <td class="px-6 py-3.5 text-slate-300 max-w-xs truncate" title="{{ entry.description }}">
+                            {{ entry.description }}
+                        </td>
+                        <td class="px-6 py-3.5 font-mono text-[11px]">
+                            {% if entry.tokens_used > 0 %}
+                                <span class="text-cyan-300">{{ entry.tokens_used }} tkn</span>
+                                <span class="text-slate-500 block">${{ "{:.5f}".format(entry.estimated_cost) }}</span>
+                            {% else %}
+                                <span class="text-slate-600">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-3.5">
+                            {% if entry.override_diff %}
+                                <details class="cursor-pointer group">
+                                    <summary class="px-2.5 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-bold rounded inline-flex items-center gap-1 group-open:bg-amber-500/20">
+                                        <span>🔍 View Diff</span>
+                                    </summary>
+                                    <div class="mt-2 p-3 bg-slate-950 border border-amber-500/30 rounded-lg space-y-1.5 text-[11px] font-mono text-slate-300">
+                                        <div class="text-rose-400">- {{ entry.override_diff.original }}</div>
+                                        <div class="text-emerald-400">+ {{ entry.override_diff.overridden }}</div>
+                                        <div class="text-slate-400 border-t border-slate-800 pt-1 mt-1 text-[10px]">
+                                            Justification: {{ entry.override_diff.justification }}
+                                        </div>
+                                    </div>
+                                </details>
+                            {% else %}
+                                <span class="text-slate-600 text-[11px]">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-8 text-center text-slate-500">No audit log entries matching filters.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

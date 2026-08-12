@@ -1,0 +1,1411 @@
+# MASTER IMPLEMENTATION INSTRUCTION — C LAB AUTOMATED EVALUATION & VIVA SYSTEM
+
+You are the lead software architect and implementation engineer for this project.
+
+You must build the system **module by module**, following the implementation plan provided below.
+
+## CRITICAL TECHNOLOGY DECISION
+
+Use:
+
+* Python 3.12+
+* FastAPI
+* Jinja2
+* HTML5
+* Vanilla CSS
+* Vanilla JavaScript
+* HTMX where useful
+* SQLAlchemy 2.x
+* Alembic
+* PostgreSQL
+* SQLite for local development if useful
+* Redis
+* Celery
+* Docker
+* pytest
+
+### DO NOT USE
+
+* React
+* TypeScript
+* Vite
+* Next.js
+* Angular
+* Vue
+* Any separate SPA frontend
+
+The frontend must be **server-rendered using Jinja2 templates from FastAPI**.
+
+---
+
+# HOW YOU MUST IMPLEMENT THIS
+
+Do NOT attempt to build the entire application in one step.
+
+Build it **module by module**.
+
+For every module:
+
+1. Inspect the existing project.
+2. Understand the current architecture.
+3. Implement only the current module.
+4. Integrate it with previously completed modules.
+5. Run tests.
+6. Run type/static checks where applicable.
+7. Start the application.
+8. Verify the relevant pages/routes.
+9. Fix errors before moving forward.
+10. Update documentation.
+11. Show what was implemented.
+12. Clearly state what remains for the next module.
+
+### IMPORTANT
+
+Never replace working functionality unnecessarily.
+
+Never rewrite the project from scratch when adding a module.
+
+Never introduce React or a separate frontend.
+
+Never create fake functionality that is presented as production functionality.
+
+When a component is currently simulated, clearly separate:
+
+```text
+SIMULATION
+REAL IMPLEMENTATION
+```
+
+The architecture must allow the simulation implementation to later be replaced by the real implementation without changing the UI or domain model.
+
+---
+
+# MODULE EXECUTION ORDER
+
+Implement these modules in exactly this order.
+
+---
+
+# MODULE 0 — Project Foundation
+
+## Goal
+
+Create the Python/FastAPI/Jinja2 application foundation.
+
+### Build
+
+```text
+app/
+├── main.py
+├── config/
+├── database/
+├── api/
+├── services/
+├── agents/
+├── models/
+├── providers/
+├── tasks/
+└── templates/
+
+static/
+├── css/
+└── js/
+
+prompts/
+problem_packs/
+mock_data/
+tests/
+migrations/
+docker/
+```
+
+### Implement
+
+* FastAPI application
+* Uvicorn
+* Jinja2
+* static files
+* base template
+* environment configuration
+* logging
+* exception handling
+* health endpoint
+* basic navigation
+* development configuration
+
+### Verify
+
+```bash
+python -m pytest
+python -m uvicorn app.main:app --reload
+```
+
+Verify:
+
+```text
+/
+ /health
+```
+
+and the base Jinja page.
+
+### Exit condition
+
+The application starts successfully and renders a Jinja2 page.
+
+---
+
+# MODULE 1 — Database & Domain Models
+
+## Goal
+
+Create the complete domain/data foundation.
+
+### Build SQLAlchemy models for
+
+```text
+User
+Student
+Teacher
+Coordinator
+Class
+LabRound
+ProblemPack
+ProblemPackVersion
+Submission
+ProgramSubmission
+ReportPage
+StaticAnalysis
+AgentRun
+AgentOutput
+StudentAggregate
+ClassAnalytics
+CohortAnalytics
+VivaSession
+ExaminerRecord
+TeacherOverride
+AuditRecord
+ModelVersion
+PromptVersion
+CalibrationRun
+Appeal
+InjectionAttempt
+```
+
+### Implement
+
+* SQLAlchemy 2.x
+* Alembic
+* database session management
+* repositories
+* relationships
+* indexes
+* timestamps
+* UUID/primary-key strategy
+
+### Verify
+
+* migrations
+* database creation
+* CRUD tests
+* relationship tests
+
+### Exit condition
+
+All core entities can be persisted and retrieved.
+
+---
+
+# MODULE 2 — Authentication & RBAC
+
+## Goal
+
+Implement secure authentication.
+
+### Roles
+
+```text
+STUDENT
+TEACHER
+COORDINATOR
+ADMIN
+```
+
+### Implement
+
+* login
+* logout
+* password hashing
+* sessions
+* secure cookies
+* CSRF protection
+* role-based route protection
+* unauthorized handling
+
+### Pages
+
+```text
+/login
+/student/dashboard
+/teacher/dashboard
+/coordinator/dashboard
+```
+
+### Verify
+
+Test every role against protected routes.
+
+---
+
+# MODULE 3 — Base UI / Jinja2 Design System
+
+## Goal
+
+Build the reusable frontend system before creating complex pages.
+
+### Build
+
+```text
+base.html
+navbar.html
+sidebar.html
+flash.html
+modal.html
+card.html
+badge.html
+table.html
+tabs.html
+progress.html
+empty_state.html
+```
+
+### Style
+
+Use the dark IDE-grade design:
+
+* obsidian background
+* cyan/electric blue accents
+* indigo
+* glass panels
+* dense data tables
+* code panels
+* status badges
+* responsive layout
+
+### JavaScript
+
+Use only:
+
+* Vanilla JS
+* HTMX where useful
+
+No React.
+
+### Exit condition
+
+Every future page can reuse the same layout/components.
+
+---
+
+# MODULE 4 — Problem Pack System
+
+## Goal
+
+Implement P0 Problem Pack architecture.
+
+### Problem Pack contains
+
+```text
+canonical solutions
+concept map
+pitfall taxonomy
+fundamental probes
+viva bank
+novelty baseline
+test vectors
+```
+
+### States
+
+```text
+DRAFT
+REVIEW
+APPROVED
+FROZEN
+ARCHIVED
+```
+
+### Pages
+
+```text
+/teacher/problem-packs
+/teacher/problem-packs/{id}
+/teacher/problem-packs/{id}/edit
+```
+
+### Features
+
+* create
+* edit
+* duplicate
+* version
+* approve
+* freeze
+* archive
+* compare versions
+
+### Important
+
+A frozen Problem Pack cannot change during an active grading round.
+
+---
+
+# MODULE 5 — Submission & Ingestion
+
+## Goal
+
+Implement student submission workflow.
+
+### Accept
+
+```text
+.c files
+handwritten report images
+metadata
+```
+
+### Support
+
+Programs:
+
+```text
+1–11
+```
+
+### Submission mapping
+
+The system must know which report pages belong to which program.
+
+Support:
+
+```text
+missing_program
+duplicate_program
+wrong_program
+unmapped_page
+wrong_file
+```
+
+### Pages
+
+```text
+/student/submissions
+/student/submissions/new
+/student/submissions/{id}
+/teacher/submissions
+```
+
+### Verify
+
+Upload realistic mock submissions and ensure correct database relationships.
+
+---
+
+# MODULE 6 — S0 Deterministic Analysis
+
+## Goal
+
+Build the deterministic evaluation engine.
+
+### No LLM is allowed in S0.
+
+Implement:
+
+* GCC compilation
+* warnings
+* test execution
+* ASan
+* UBSan
+* complexity
+* AST metrics
+* similarity
+* execution time
+* memory usage
+
+### Output
+
+Create normalized:
+
+```text
+static.json
+```
+
+### Important rule
+
+AI agents cannot independently claim:
+
+* compilation
+* test results
+* sanitizer results
+* similarity results
+
+They must use S0.
+
+### Pages
+
+```text
+/teacher/program/{id}/static-analysis
+```
+
+### Initially
+
+If Docker sandbox is not yet implemented, use a clearly labelled simulation adapter.
+
+---
+
+# MODULE 7 — C Sandbox
+
+## Goal
+
+Securely execute student C programs.
+
+### Requirements
+
+Docker isolation.
+
+Use approximately:
+
+```text
+CPU: 2 seconds
+Memory: 64 MB
+Network: disabled
+Filesystem isolation
+Process limits
+Timeout
+seccomp
+fork protection
+```
+
+### Build
+
+```text
+SandboxService
+SandboxRunner
+SandboxResult
+```
+
+### Verify with malicious/unsafe programs
+
+Examples:
+
+```text
+while(1)
+fork bomb
+large allocation
+invalid memory access
+infinite recursion
+file access
+network access
+```
+
+The host machine must remain protected.
+
+---
+
+# MODULE 8 — Agent Framework
+
+## Goal
+
+Create the common architecture for A1–A11.
+
+Create:
+
+```text
+BaseAgent
+AgentContext
+AgentResult
+AgentRegistry
+AgentRouter
+```
+
+Every agent must declare:
+
+```text
+name
+version
+model
+prompt version
+input schema
+output schema
+dependencies
+routing rules
+```
+
+Implement a common execution interface.
+
+---
+
+# MODULE 9 — Model Provider System
+
+## Goal
+
+Create model abstraction before connecting real agents.
+
+Providers:
+
+```text
+MockProvider
+OllamaProvider
+VLLMProvider
+```
+
+Interface:
+
+```python
+generate(
+    prompt,
+    model,
+    schema
+)
+```
+
+### Environment
+
+```text
+MODEL_PROVIDER=mock
+```
+
+must work without any model installed.
+
+Later:
+
+```text
+MODEL_PROVIDER=ollama
+```
+
+and:
+
+```text
+MODEL_PROVIDER=vllm
+```
+
+must work without changing agent code.
+
+---
+
+# MODULE 10 — A1 Standards Auditor
+
+Implement:
+
+### Input
+
+```text
+C source
+S0
+Problem Pack
+```
+
+### Output
+
+```text
+style score
+safety score
+standards issues
+maintainability
+line-specific corrections
+```
+
+Initially use MockProvider.
+
+Then integrate the real Tier-1 model.
+
+### Page
+
+Add A1 to:
+
+```text
+/teacher/submissions/{id}
+```
+
+---
+
+# MODULE 11 — A2 Logic Examiner
+
+Implement:
+
+```text
+algorithm
+correctness
+concept evidence
+pitfalls
+fragile passes
+undefined behavior
+logic score
+```
+
+### Routing
+
+Tier 1 first.
+
+Escalate Tier 2 when:
+
+```text
+tests fail
+UB suspected
+novelty candidate
+imitation suspected
+low confidence
+```
+
+---
+
+# MODULE 12 — A3 OCR Transcriber
+
+Implement OCR abstraction.
+
+### Input
+
+Handwritten report image.
+
+### Output
+
+```text
+transcription
+program
+aim
+algorithm
+output
+diagrams
+ambiguities
+confidence
+```
+
+### Gate
+
+```text
+confidence < 0.75
+```
+
+→ retry
+
+→ human review if still low.
+
+Benchmark OCR before selecting production VLM.
+
+---
+
+# MODULE 13 — A4 Honesty / Consistency Auditor
+
+Inputs:
+
+```text
+C source
+A2
+A3
+S0 similarity
+```
+
+Outputs:
+
+```text
+alignment
+divergence
+review priority
+verification questions
+```
+
+### Critical
+
+A4 is teacher-only.
+
+Never expose A4 to students.
+
+---
+
+# MODULE 14 — A5 Concept Prober
+
+Generate up to six personalized questions.
+
+Every question must contain:
+
+```text
+question
+expected answer
+concept
+code reference
+```
+
+---
+
+# MODULE 15 — A6 Novelty Assessor
+
+Output:
+
+```text
+below_baseline
+baseline
+baseline_plus
+novel
+```
+
+Any novelty result affecting grading requires teacher confirmation.
+
+---
+
+# MODULE 16 — A7 Capability Classifier
+
+Aggregate:
+
+```text
+A1
+A2
+A4
+A6
+```
+
+Output:
+
+```text
+Basic
+Intermediate
+Pro
+```
+
+Also produce:
+
+```text
+concept gaps
+trajectory
+strongest program
+weakest program
+next-band requirements
+```
+
+Pro requires human confirmation.
+
+---
+
+# MODULE 17 — A8 Viva Composer
+
+Generate a 6-minute viva.
+
+### Stage 1
+
+Recall — 3 questions.
+
+### Stage 2
+
+Twist — 3 questions.
+
+### Stage 3
+
+Transfer — 2 questions.
+
+### Verification
+
+Optional 0–2 questions.
+
+Maximum 8–10 questions.
+
+Each question requires:
+
+```text
+question
+model answer
+must-contain
+follow-up
+rescue prompt
+concept
+code reference
+```
+
+---
+
+# MODULE 18 — Examiner Record
+
+Create a very fast teacher UI.
+
+Each question/stage:
+
+```text
+Correct
+Incorrect
+```
+
+Then:
+
+```text
+Confirmed Band
+Authorship Resolved
+Model Band Agreed
+Examiner Note
+```
+
+This data is training data.
+
+---
+
+# MODULE 19 — A9 Student Report
+
+Student-facing report must contain:
+
+* program-by-program table
+* what worked
+* strongest work
+* exactly three improvements
+* concrete corrective actions
+* line references
+
+Never expose:
+
+```text
+honesty
+similarity
+capability band
+review priority
+AI-generation indicators
+teacher-only evidence
+```
+
+Release only after teacher approval.
+
+---
+
+# MODULE 20 — A10 Classroom Diagnostician
+
+Generate:
+
+```text
+concept health
+pitfall distribution
+weak concepts
+at-risk students
+submission completeness
+interventions
+weekly trends
+```
+
+Do not rank individual teachers.
+
+---
+
+# MODULE 21 — A11 Cross-Class Comparator
+
+Generate:
+
+```text
+cohort concept health
+broken concepts
+local issues
+poorly designed problems
+problem anomalies
+similarity patterns
+band distribution
+exactly 3 coordinator actions
+```
+
+Never rank teachers.
+
+---
+
+# MODULE 22 — Evaluation Orchestration
+
+Implement the complete dependency graph.
+
+```text
+S0
+ │
+ ├── A1
+ ├── A2
+ ├── A3
+ └── A5
+      │
+      ▼
+   A4 + A6
+      │
+      ▼
+     A7
+      │
+   ┌──┴──┐
+   ▼     ▼
+  A8     A9
+   │     │
+   └──┬──┘
+      ▼
+     A10
+      │
+      ▼
+     A11
+      │
+      ▼
+Teacher Review
+```
+
+Implement all gates.
+
+The pipeline must be resumable and idempotent.
+
+---
+
+# MODULE 23 — Celery / Background Jobs
+
+Move long-running operations into Celery.
+
+Tasks:
+
+```text
+run_s0
+run_ocr
+run_agent
+run_student_aggregation
+run_class_aggregation
+run_cohort_aggregation
+run_batch
+```
+
+Track:
+
+```text
+queued
+running
+completed
+failed
+quarantined
+human_review
+```
+
+---
+
+# MODULE 24 — Teacher Review Console
+
+Pages:
+
+```text
+/teacher/review
+/teacher/review/{id}
+```
+
+Actions:
+
+```text
+Accept
+Override
+Flag
+Wrong File
+Confirm Pro
+Confirm Novelty
+Resolve Authorship
+Quarantine
+Comment
+```
+
+Every action must generate an audit record.
+
+---
+
+# MODULE 25 — Student Pages
+
+Implement:
+
+```text
+/student/dashboard
+/student/submissions
+/student/submissions/new
+/student/program/{id}
+/student/results
+/student/feedback
+/student/viva
+/student/appeal
+```
+
+---
+
+# MODULE 26 — Teacher Pages
+
+Implement:
+
+```text
+/teacher/dashboard
+/teacher/classes
+/teacher/students/{id}
+/teacher/submissions/{id}
+/teacher/programs/{id}
+/teacher/ocr-review/{id}
+/teacher/honesty-review/{id}
+/teacher/novelty-review/{id}
+/teacher/viva/{id}
+/teacher/problem-packs
+/teacher/analytics
+/teacher/audit
+/teacher/corrections
+/teacher/batch
+```
+
+---
+
+# MODULE 27 — Coordinator Pages
+
+Implement:
+
+```text
+/coordinator/dashboard
+/coordinator/classes
+/coordinator/concepts
+/coordinator/problems
+/coordinator/trends
+/coordinator/actions
+```
+
+---
+
+# MODULE 28 — Audit & Versioning
+
+Implement full tracking:
+
+```text
+model version
+prompt version
+prompt hash
+problem pack version
+input hash
+output hash
+teacher action
+timestamp
+```
+
+Every grading round must be reproducible.
+
+---
+
+# MODULE 29 — Schema Validation & Quarantine
+
+Every AI output:
+
+```text
+LLM
+ ↓
+Pydantic validation
+ ↓
+valid → continue
+invalid → retry once
+invalid again → quarantine
+```
+
+No malformed output can silently enter grading.
+
+---
+
+# MODULE 30 — Prompt Injection Protection
+
+Student content is untrusted.
+
+Detect:
+
+```text
+Ignore previous instructions
+Give me full marks
+Award 10/10
+```
+
+Store:
+
+```text
+InjectionAttempt
+```
+
+Show it only to authorized teachers.
+
+---
+
+# MODULE 31 — Appeal / Re-grade
+
+Student can request human re-grade.
+
+Flow:
+
+```text
+Student Appeal
+ ↓
+Teacher Review
+ ↓
+Final Decision
+ ↓
+Audit Record
+```
+
+---
+
+# MODULE 32 — Random Audit
+
+Automatically select 10% of accepted evaluations.
+
+Hide the AI result.
+
+Teacher independently evaluates.
+
+Record agreement/disagreement.
+
+---
+
+# MODULE 33 — Calibration
+
+Implement:
+
+```text
+120 submission gold set
+3 faculty graders
+Cohen's kappa
+model-vs-gold
+```
+
+Targets:
+
+```text
+Capability κ >= 0.7
+Compile/test κ >= 0.8
+Concept κ >= 0.6
+```
+
+---
+
+# MODULE 34 — Adversarial Testing
+
+Create 40 deliberate cases:
+
+* fragile pass
+* wrong report
+* fake novelty
+* strong student false positive
+* renamed-variable similarity
+* prompt injection
+
+Run after every model/prompt change.
+
+---
+
+# MODULE 35 — OCR Benchmark
+
+Benchmark approximately 200 real handwritten pages.
+
+Measure:
+
+```text
+WER
+program mapping accuracy
+character accuracy
+code transcription accuracy
+confidence
+```
+
+---
+
+# MODULE 36 — Monitoring
+
+Dashboard:
+
+```text
+Band drift
+Override rate
+Calibration
+Gold-set κ
+OCR WER
+Review rate
+Quarantine rate
+Pipeline failures
+Evaluation time
+```
+
+If gold-set κ falls below threshold:
+
+```text
+AUTOMATIC GRADING MUST STOP
+```
+
+---
+
+# MODULE 37 — Correction / Training Dataset
+
+Export:
+
+```text
+rl_fine_tuning_data.jsonl
+```
+
+Include:
+
+```text
+input
+agent
+model output
+teacher correction
+teacher reason
+final label
+examiner record
+model version
+prompt version
+problem pack version
+```
+
+Do not perform RL until enough reliable labelled data exists.
+
+---
+
+# MODULE 38 — Docker Infrastructure
+
+Create:
+
+```text
+Dockerfile
+docker-compose.yml
+docker-compose.prod.yml
+```
+
+Services:
+
+```text
+web
+worker
+postgres
+redis
+nginx
+sandbox
+```
+
+---
+
+# MODULE 39 — Testing
+
+Use:
+
+```text
+pytest
+pytest-asyncio
+httpx
+```
+
+Test every module before moving to the next.
+
+At minimum:
+
+```text
+unit tests
+integration tests
+API tests
+database tests
+pipeline tests
+security tests
+sandbox tests
+template/page tests
+```
+
+---
+
+# MODULE 40 — Final Integration
+
+Run the complete workflow:
+
+```text
+Student
+ ↓
+Upload 11 programs
+ ↓
+Upload reports
+ ↓
+Mapping
+ ↓
+S0
+ ↓
+A1-A6
+ ↓
+A7-A9
+ ↓
+A10-A11
+ ↓
+Teacher Review
+ ↓
+Viva
+ ↓
+Final Result
+ ↓
+Correction Dataset
+ ↓
+Audit
+```
+
+Use the provided mock dataset.
+
+---
+
+# MODULE 41 — Production Readiness
+
+Before declaring completion verify:
+
+* no React
+* no TypeScript
+* no Vite
+* FastAPI works
+* Jinja2 works
+* database migrations work
+* authentication works
+* RBAC works
+* sandbox works
+* evaluation pipeline works
+* model routing works
+* OCR fallback works
+* schema validation works
+* audit trail works
+* prompt versioning works
+* pack versioning works
+* teacher approval works
+* student appeal works
+* calibration works
+* random audit works
+* correction export works
+* Docker deployment works
+* tests pass
+
+---
+
+# IMPORTANT DEVELOPMENT RULE
+
+After completing **each module**, stop and verify it.
+
+Do not automatically implement all modules in one uncontrolled generation.
+
+For each completed module provide:
+
+```text
+MODULE COMPLETED
+----------------
+What was built:
+Files created:
+Files modified:
+Routes added:
+Database changes:
+Tests added:
+Tests passed:
+Manual verification:
+Known limitations:
+Next module:
+```
+
+Then continue to the next module only after the current module is working.
+
+---
+
+# FIRST TASK
+
+Start with **MODULE 0 — Project Foundation only**.
+
+Do not implement Module 1 or later modules yet.
+
+First inspect the existing workspace, determine whether a project already exists, preserve any useful existing work, and then create the FastAPI + Jinja2 foundation.
+
+After Module 0 is implemented:
+
+1. Run the application.
+2. Verify `/`.
+3. Verify `/health`.
+4. Run tests.
+5. Report the result.
+6. Then wait for approval before proceeding to Module 1.

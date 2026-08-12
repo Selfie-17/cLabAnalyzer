@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}AI Pipeline Trace &amp; Debug Console | {{ app_name }}{% endblock %}
+
+{% block content %}
+<style>
+  .trace-json { background:#0f172a; color:#e2e8f0; padding:1rem; border-radius:6px; overflow:auto; max-height:520px; font-size:.82rem; white-space:pre; }
+  .trace-key { color:#7dd3fc; } .trace-string { color:#86efac; } .trace-number { color:#fcd34d; } .trace-bool { color:#c4b5fd; } .trace-null { color:#fda4af; }
+</style>
+<div style="max-width: 1200px; margin: 0 auto;">
+  <!-- Header Banner -->
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <span class="badge badge-error" style="margin-bottom: 0.5rem;">Admin Observability Console</span>
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">AI Evaluation Pipeline Trace</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Provider: <strong>{{ provider.upper() }} (GeminiProvider)</strong> | Model: <strong>{{ model }}</strong>
+        </p>
+      </div>
+      <div>
+        {% if current_run %}
+          {% if current_run.status == 'COMPLETED' %}
+            <span class="badge badge-success" style="font-size: 1rem; padding: 0.5rem 1rem;">✓ COMPLETED</span>
+          {% elif current_run.status == 'RUNNING' %}
+            <span class="badge badge-warning" style="font-size: 1rem; padding: 0.5rem 1rem;">● RUNNING...</span>
+          {% elif current_run.status == 'RATE_LIMITED' %}
+            <span class="badge badge-error" style="font-size: 1rem; padding: 0.5rem 1rem; background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B;">⚠️ RATE LIMITED (429)</span>
+          {% elif current_run.status == 'FAILED' %}
+            <span class="badge badge-error" style="font-size: 1rem; padding: 0.5rem 1rem;">✕ FAILED</span>
+          {% else %}
+            <span class="badge badge-indigo" style="font-size: 1rem; padding: 0.5rem 1rem;">{{ current_run.status }}</span>
+          {% endif %}
+        {% else %}
+          <span class="badge badge-indigo" style="font-size: 1rem; padding: 0.5rem 1rem;">READY</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quota Exhausted Banner -->
+  {% if current_run and current_run.status == 'RATE_LIMITED' %}
+  <div style="background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; color: #78350F;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+      <div>
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: #92400E; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>⚠️</span> Gemini API Quota Exceeded (HTTP 429 RESOURCE_EXHAUSTED)
+        </h3>
+        <p style="font-size: 0.9rem; margin-bottom: 0.5rem; line-height: 1.5;">
+          Model <strong>{{ model }}</strong> free tier quota is currently exhausted. Upstream <strong>S0 deterministic facts and compilation results were fully preserved</strong>. Remaining Gemini-dependent LLM stages were safely marked <code>NOT_RUN</code>.
+        </p>
+      </div>
+      <div>
+        <form action="/test/run/{{ current_run.id }}/retry" method="POST">
+          <button type="submit" class="btn btn-primary" style="background: #D97706; border-color: #B45309; font-weight: 700;">
+            🔄 Retry Gemini Stages
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Test Run Trigger Form -->
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">New Pipeline Execution Input</h2>
+    {% if not problem_packs %}
+    <div style="background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; color: #92400E; font-size: 0.9rem;">
+      <strong>⚠️ No Problem Pack available.</strong> Create and freeze a Problem Pack before running the evaluation pipeline.
+    </div>
+    {% endif %}
+    <form action="/test/run" method="POST" enctype="multipart/form-data" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+      <div>
+        <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Problem Pack / Assignment</label>
+        <select name="problem_pack_id" class="form-control" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border-color);" {% if not problem_packs %}disabled{% endif %}>
+          {% if problem_packs %}
+            {% for pack in problem_packs %}
+              <option value="{{ pack.id }}">{{ pack.title }} ({{ pack.code }})</option>
+            {% endfor %}
+          {% else %}
+            <option value="">No Problem Pack Available</option>
+          {% endif %}
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">C Source File (.c)</label>
+        <input type="file" name="program_1" accept=".c" class="form-control" style="width: 100%; padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border-color);">
+      </div>
+
+      <div>
+        <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Handwritten Report (.pdf)</label>
+        <input type="file" name="report_page_1" accept=".pdf" class="form-control" style="width: 100%; padding: 0.5rem; border-radius: 6px; border: 1px solid var(--border-color);">
+      </div>
+
+      <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.5rem;">
+        <label style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary); cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+          <input type="checkbox" name="deterministic_only" value="true" style="width: 18px; height: 18px;">
+          <span>⚡ Deterministic S0 Only (Skip LLM stages)</span>
+        </label>
+      </div>
+
+      <div style="grid-column: 1 / -1; display: flex; gap: 1rem; margin-top: 0.5rem;">
+        <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.5rem; font-weight: 700;">
+          🚀 Start Full Pipeline Execution
+        </button>
+        {% if latest_runs %}
+          <form action="/test/clean-history" method="POST" style="display: inline;">
+            <button type="submit" class="btn btn-secondary" onclick="return confirm('Clear test history?')">
+              Clear History
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Pipeline Visualizer Cards -->
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-primary);">Pipeline Progression &amp; Stage Graph</h2>
+
+    <div style="display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 1rem; margin-bottom: 1.5rem;" id="pipeline-graph">
+      {% set stages_order = ['INPUT', 'S0', 'P0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11'] %}
+      {% for st_key in stages_order %}
+        {% set st_info = stages_json.get(st_key, {}) if stages_json else {} %}
+        {% set st_status = st_info.get('status', 'NOT_RUN') %}
+        
+        <div onclick="selectStage('{{ st_key }}')" id="stage-btn-{{ st_key }}"
+             style="min-width: 95px; padding: 0.85rem; border-radius: 8px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: all 0.2s;
+             {% if st_status == 'COMPLETED' %}
+               background: rgba(16, 185, 129, 0.15); border-color: #10B981; color: #065F46;
+             {% elif st_status == 'RUNNING' %}
+               background: rgba(37, 99, 235, 0.15); border-color: #2563EB; color: #1E40AF;
+             {% elif st_status == 'RATE_LIMITED' %}
+               background: #FEF3C7; border-color: #F59E0B; color: #92400E;
+             {% elif st_status == 'FAILED' %}
+               background: rgba(239, 68, 68, 0.15); border-color: #EF4444; color: #991B1B;
+             {% else %}
+               background: var(--bg-card); border-color: var(--border-color); color: var(--text-secondary);
+             {% endif %}">
+          <div style="font-size: 1.1rem; font-weight: 800;">{{ st_key }}</div>
+          <div style="font-size: 0.65rem; font-weight: 700; margin-top: 0.25rem; text-transform: uppercase;">
+            {% if st_status == 'COMPLETED' %}✓ SUCCESS
+            {% elif st_status == 'RUNNING' %}● RUNNING
+            {% elif st_status == 'RATE_LIMITED' %}⚠️ 429 LIMIT
+            {% elif st_status == 'FAILED' %}✕ FAILED
+            {% else %}— NOT RUN{% endif %}
+          </div>
+          <div style="font-size: 0.6rem; margin-top: 0.3rem; opacity: 0.8;">{{ st_info.get('execution_type', 'NOT_RUN') }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Active Stage Debug Inspector -->
+    <div class="glass-panel" style="padding: 1.5rem; background: var(--bg-page);" id="stage-detail-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);" id="detail-stage-title">Select a stage above to inspect details</h3>
+        <span class="badge badge-indigo" id="detail-stage-badge">INSPECTOR</span>
+      </div>
+      <div id="stage-meta" style="font-size: .85rem; color: var(--text-secondary); margin-bottom: 1rem;"></div>
+      <details open><summary style="font-weight:700; cursor:pointer;">1. INPUT TO STAGE</summary><pre class="trace-json" id="content-input">No stage selected.</pre></details>
+      <details open style="margin-top:1rem;"><summary style="font-weight:700; cursor:pointer;">2. ACTUAL OUTPUT</summary><div style="display:flex; gap:.5rem; margin:.5rem 0;"><button class="btn btn-secondary btn-sm" onclick="copyTrace('content-parsed')">Copy complete output</button><button class="btn btn-secondary btn-sm" onclick="toggleTraceFormat('content-parsed')">Raw JSON / Formatted</button><a class="btn btn-secondary btn-sm" id="download-stage-output" href="#">Download Stage Output</a></div><pre class="trace-json" id="content-parsed">No output captured.</pre></details>
+      <details id="raw-output-panel" style="margin-top:1rem;"><summary style="font-weight:700; cursor:pointer;">ACTUAL RAW GEMINI RESPONSE</summary><div style="display:flex; gap:.5rem; margin:.5rem 0;"><button class="btn btn-secondary btn-sm" onclick="copyTrace('content-response')">Copy response</button></div><pre class="trace-json" id="content-response">No raw provider response captured.</pre></details>
+      <details style="margin-top:1rem;"><summary style="font-weight:700; cursor:pointer;">3. PROCESSING METADATA</summary><pre class="trace-json" id="content-metadata">No metadata captured.</pre></details>
+      <details style="margin-top:1rem;"><summary style="font-weight:700; cursor:pointer;">4. ERROR</summary><pre class="trace-json" id="content-error">None</pre></details>
+    </div>
+  </div>
+
+  <!-- Downloads & Actions Panel -->
+  {% if current_run %}
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Final Evaluation — Actual Stage Outputs</h3>
+    <p style="font-size:.85rem; color:var(--text-secondary);">Student-visible and teacher-only objects below are the persisted stage outputs used to form the final evaluation.</p>
+    <pre class="trace-json">{{ current_run.final_evaluation_json | tojson(indent=2) if current_run.final_evaluation_json else 'Final evaluation is not available until the run reaches a terminal state.' }}</pre>
+  </div>
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Export Test Execution Artifacts</h3>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+      <a href="/test/run/{{ current_run.id }}/download-trace" class="btn btn-primary">
+        📥 Download Complete Trace JSON
+      </a>
+      <a href="/test/run/{{ current_run.id }}/download-evaluation" class="btn btn-secondary">
+        📄 Download Final Evaluation JSON
+      </a>
+      <a href="/test/run/{{ current_run.id }}/download-log" class="btn btn-secondary">
+        📑 Download Pipeline Log
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+let currentRunId = "{{ current_run.id if current_run else '' }}";
+let stagesData = {{ stages_json | tojson if stages_json else '{}' }};
+let selectedStageKey = "INPUT";
+
+function stringifyTrace(value, formatted = true) {
+  if (typeof value === 'string') return value;
+  return JSON.stringify(value === undefined || value === null ? null : value, null, formatted ? 2 : 0);
+}
+
+function syntaxHighlightTrace(text) {
+  const escaped = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escaped.replace(/("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?/g,
+    (match, string, key, bool) => '<span class="' + (key ? 'trace-key' : string ? 'trace-string' : bool ? 'trace-bool' : match === 'null' ? 'trace-null' : 'trace-number') + '">' + match + '</span>');
+}
+
+function renderTrace(id, value) {
+  const node = document.getElementById(id);
+  node.dataset.formatted = 'true';
+  node.dataset.value = stringifyTrace(value, true);
+  node.innerHTML = syntaxHighlightTrace(node.dataset.value);
+}
+
+function copyTrace(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+}
+
+function toggleTraceFormat(id) {
+  const node = document.getElementById(id);
+  try {
+    const parsed = JSON.parse(node.dataset.value);
+    const formatted = node.dataset.formatted !== 'true';
+    node.dataset.formatted = formatted ? 'true' : 'false';
+    node.innerHTML = syntaxHighlightTrace(JSON.stringify(parsed, null, formatted ? 2 : 0));
+  } catch (_) { /* Raw provider text has no alternate JSON formatting. */ }
+}
+
+function selectStage(key) {
+  selectedStageKey = key;
+  const stage = stagesData[key] || {};
+  
+  document.getElementById('detail-stage-title').innerText = (stage.stage || key) + ' Inspector';
+  document.getElementById('detail-stage-badge').innerText = stage.status || 'NOT_RUN';
+
+  document.getElementById('stage-meta').textContent = [
+    'Status: ' + (stage.status || 'NOT_RUN'), 'Execution: ' + (stage.execution_type || 'NOT_RUN'),
+    'Backend: ' + (stage.backend || stage.source || 'NONE'), 'Model: ' + (stage.model || 'NONE'),
+    'Duration: ' + (stage.duration_ms ?? 'N/A') + ' ms'
+  ].join(' | ');
+  renderTrace('content-input', stage.input || { input_sources: stage.inputs_consumed || [] });
+  renderTrace('content-parsed', stage.parsed_output);
+  renderTrace('content-response', stage.raw_output || stage.raw_model_response || 'No raw provider response captured.');
+  renderTrace('content-metadata', {
+    system_prompt: stage.system_prompt || null, dynamic_context: stage.dynamic_context || null,
+    request_metadata: stage.request_metadata || {}, schema_validation: stage.schema_validation || 'NOT_RUN',
+    validation_errors: stage.validation_errors || [], retry_count: stage.retry_count || 0,
+    provider_telemetry: stage.provider_telemetry || {}, agent_telemetry: stage.agent_telemetry || {}, agent_raw_output: stage.agent_raw_output || null,
+    start_time: stage.start_time || null, end_time: stage.end_time || null, reason: stage.reason || null
+  });
+  renderTrace('content-error', stage.error || null);
+  document.getElementById('raw-output-panel').style.display = (stage.raw_output || stage.raw_model_response) ? 'block' : 'none';
+  const download = document.getElementById('download-stage-output');
+  download.href = currentRunId ? '/test/run/' + currentRunId + '/stage/' + encodeURIComponent(key) + '/download' : '#';
+}
+
+// Initial selection
+if (stagesData["INPUT"]) {
+  selectStage("INPUT");
+} else if (stagesData["S0"]) {
+  selectStage("S0");
+}
+
+// Live polling: STOP immediately when status is terminal (COMPLETED, FAILED, RATE_LIMITED, CANCELLED)
+const terminalStatuses = ["COMPLETED", "FAILED", "RATE_LIMITED", "CANCELLED"];
+let runStatus = "{{ current_run.status if current_run else '' }}";
+
+if (currentRunId && !terminalStatuses.includes(runStatus)) {
+  const pollInterval = setInterval(() => {
+    fetch('/test/run/' + currentRunId + '/status')
+      .then(res => res.json())
+      .then(data => {
+        if (data.stages) {
+          stagesData = data.stages;
+          selectStage(selectedStageKey);
+        }
+        if (terminalStatuses.includes(data.status)) {
+          clearInterval(pollInterval);
+          window.location.reload();
+        }
+      })
+      .catch(err => {
+        console.error("Polling error:", err);
+        clearInterval(pollInterval);
+      });
+  }, 2000);
+}
+</script>
+{% endblock %}

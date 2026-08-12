@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <span class="badge badge-error" style="margin-bottom: 0.5rem;">Role: System Admin</span>
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">System Control Panel</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Environment: <strong>{{ environment or 'Development' }}</strong> | Gemini Provider: <strong>{{ 'ONLINE' if gemini_status else 'CONFIGURED' }}</strong>
+        </p>
+      </div>
+      <a href="/admin/system-health" class="btn btn-primary"><span>❤️</span> System Health</a>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="glass-panel" style="padding: 1.5rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Registered Users</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-top: 0.5rem;">{{ users_count }}</div>
+    </div>
+    <div class="glass-panel" style="padding: 1.5rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Submissions</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--accent-blue); margin-top: 0.5rem;">{{ submissions_count }}</div>
+    </div>
+    <div class="glass-panel" style="padding: 1.5rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Problem Packs</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-top: 0.5rem;">{{ packs_count }}</div>
+    </div>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">System Management Modules</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+      <a href="/admin/users" style="display: block; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none;">
+        <strong style="color: var(--text-primary); display: block;">User Management</strong>
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">Manage registered student, teacher, and coordinator user accounts.</span>
+      </a>
+      <a href="/admin/ai-provider" style="display: block; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none;">
+        <strong style="color: var(--text-primary); display: block;">AI Provider Config</strong>
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">Monitor Gemini 3.6 Flash provider configuration and key security.</span>
+      </a>
+      <a href="/admin/prompts" style="display: block; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none;">
+        <strong style="color: var(--text-primary); display: block;">Prompt Registry</strong>
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">View registered system prompts and SHA-256 telemetry hashes.</span>
+      </a>
+      <a href="/admin/audit-logs" style="display: block; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none;">
+        <strong style="color: var(--text-primary); display: block;">Audit Logs</strong>
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">Inspect system audit logs and teacher grade correction history.</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+<aside class="sidebar">
+  {% if user %}
+    {% if user.role.value == 'STUDENT' %}
+      <div class="sidebar-title">Student Portal</div>
+      <a href="/student/dashboard" class="sidebar-link {% if active_page == 'student_dash' %}active{% endif %}">
+        <span>📊</span> Dashboard
+      </a>
+      <a href="/student/submissions" class="sidebar-link {% if active_page == 'student_subs' %}active{% endif %}">
+        <span>📁</span> My Submissions
+      </a>
+      <a href="/student/upload" class="sidebar-link {% if active_page == 'student_upload' %}active{% endif %}">
+        <span>📤</span> Submit Lab
+      </a>
+      <a href="/student/profile" class="sidebar-link {% if active_page == 'student_profile' %}active{% endif %}">
+        <span>👤</span> Profile
+      </a>
+
+    {% elif user.role.value == 'TEACHER' %}
+      <div class="sidebar-title">Teacher Console</div>
+      <a href="/teacher/dashboard" class="sidebar-link {% if active_page == 'teacher_dash' %}active{% endif %}">
+        <span>📊</span> Dashboard
+      </a>
+      <a href="/teacher/problem-packs" class="sidebar-link {% if active_page == 'problem_packs' %}active{% endif %}">
+        <span>📦</span> Problem Packs
+      </a>
+      <a href="/teacher/submissions" class="sidebar-link {% if active_page == 'teacher_subs' %}active{% endif %}">
+        <span>📁</span> Student Submissions
+      </a>
+      <a href="/teacher/review" class="sidebar-link {% if active_page == 'teacher_review' %}active{% endif %}">
+        <span>📋</span> Review Queue
+      </a>
+      <a href="/teacher/class-diagnostics" class="sidebar-link {% if active_page == 'class_diagnostics' %}active{% endif %}">
+        <span>📈</span> Class Diagnostics
+      </a>
+      <a href="/teacher/reports" class="sidebar-link {% if active_page == 'teacher_reports' %}active{% endif %}">
+        <span>📄</span> Reports
+      </a>
+      <a href="/teacher/profile" class="sidebar-link {% if active_page == 'teacher_profile' %}active{% endif %}">
+        <span>👤</span> Profile
+      </a>
+
+    {% elif user.role.value == 'COORDINATOR' %}
+      <div class="sidebar-title">Coordinator Hub</div>
+      <a href="/coordinator/dashboard" class="sidebar-link {% if active_page == 'coordinator_dash' %}active{% endif %}">
+        <span>📊</span> Dashboard
+      </a>
+      <a href="/coordinator/cohort-diagnostics" class="sidebar-link {% if active_page == 'cohort_diagnostics' %}active{% endif %}">
+        <span>📈</span> Cohort Diagnostics
+      </a>
+      <a href="/coordinator/class-comparison" class="sidebar-link {% if active_page == 'class_comparison' %}active{% endif %}">
+        <span>⚖️</span> Class Comparison
+      </a>
+      <a href="/coordinator/concept-health" class="sidebar-link {% if active_page == 'concept_health' %}active{% endif %}">
+        <span>💡</span> Concept Health
+      </a>
+      <a href="/coordinator/problem-quality" class="sidebar-link {% if active_page == 'problem_quality' %}active{% endif %}">
+        <span>🎯</span> Problem Quality
+      </a>
+      <a href="/coordinator/similarity-clusters" class="sidebar-link {% if active_page == 'similarity_clusters' %}active{% endif %}">
+        <span>🔍</span> Similarity Clusters
+      </a>
+      <a href="/coordinator/reports" class="sidebar-link {% if active_page == 'coordinator_reports' %}active{% endif %}">
+        <span>📄</span> Reports
+      </a>
+      <a href="/coordinator/profile" class="sidebar-link {% if active_page == 'coordinator_profile' %}active{% endif %}">
+        <span>👤</span> Profile
+      </a>
+
+    {% elif user.role.value == 'ADMIN' %}
+      <div class="sidebar-title">System Administration</div>
+      <a href="/admin/dashboard" class="sidebar-link {% if active_page == 'admin_dash' %}active{% endif %}">
+        <span>📊</span> Dashboard
+      </a>
+      <a href="/admin/users" class="sidebar-link {% if active_page == 'admin_users' %}active{% endif %}">
+        <span>👥</span> Users
+      </a>
+      <a href="/admin/roles" class="sidebar-link {% if active_page == 'admin_roles' %}active{% endif %}">
+        <span>🛡️</span> Roles &amp; Permissions
+      </a>
+      <a href="/admin/system-health" class="sidebar-link {% if active_page == 'system_health' %}active{% endif %}">
+        <span>❤️</span> System Health
+      </a>
+      <a href="/admin/ai-provider" class="sidebar-link {% if active_page == 'ai_provider' %}active{% endif %}">
+        <span>🤖</span> AI Provider
+      </a>
+      <a href="/admin/prompts" class="sidebar-link {% if active_page == 'admin_prompts' %}active{% endif %}">
+        <span>📜</span> Prompt Registry
+      </a>
+      <a href="/admin/audit-logs" class="sidebar-link {% if active_page == 'audit_logs' %}active{% endif %}">
+        <span>📑</span> Audit Logs
+      </a>
+      <a href="/admin/configuration" class="sidebar-link {% if active_page == 'admin_config' %}active{% endif %}">
+        <span>⚙️</span> Configuration
+      </a>
+      <a href="/admin/jobs" class="sidebar-link {% if active_page == 'admin_jobs' %}active{% endif %}">
+        <span>🔄</span> Background Jobs
+      </a>
+      <a href="/admin/storage" class="sidebar-link {% if active_page == 'admin_storage' %}active{% endif %}">
+        <span>💾</span> Storage Health
+      </a>
+      <a href="/test" class="sidebar-link {% if active_page == 'admin_test_console' %}active{% endif %}">
+        <span>🧪</span> Pipeline Test Console
+      </a>
+      <a href="/admin/profile" class="sidebar-link {% if active_page == 'admin_profile' %}active{% endif %}">
+        <span>👤</span> Profile
+      </a>
+    {% endif %}
+
+    <div class="sidebar-title" style="margin-top: 1.5rem;">Account</div>
+    <a href="/logout" class="sidebar-link">
+      <span>🚪</span> Logout
+    </a>
+  {% endif %}
+</aside>

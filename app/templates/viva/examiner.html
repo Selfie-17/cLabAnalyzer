@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Console — Viva Session{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header bar -->
+    <div class="bg-[#121824]/80 border border-slate-800/80 rounded-xl p-6 backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">6-MIN VIVA EXAM</span>
+                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">STATUS: {{ viva_session.status }}</span>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-100 tracking-tight mt-2">Examiner Console — Live Evaluation</h1>
+            <p class="text-sm text-slate-400 mt-1">Student: <span class="text-slate-200 font-medium">{{ student_name }}</span> | Submission ID: <span class="font-mono text-cyan-400">{{ viva_session.submission_id }}</span></p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="/teacher/dashboard" class="px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800/60 hover:bg-slate-800 rounded-lg border border-slate-700 transition">Return to Dashboard</a>
+        </div>
+    </div>
+
+    <form action="/teacher/viva/{{ viva_session.id }}/examiner-record" method="POST" class="space-y-6">
+        <!-- Question Blueprint Cards -->
+        {% set questions = viva_session.questions_json.get('all_questions', []) %}
+        {% for q in questions %}
+        <div class="bg-[#121824]/60 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3 border-b border-slate-800/80 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-xs font-mono font-bold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">{{ q.question_id }}</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">{{ q.stage }}</span>
+                    <span class="text-xs text-indigo-400 font-mono">{{ q.concept }}</span>
+                </div>
+                <!-- Rapid Binary Scoring Controls -->
+                <div class="flex items-center gap-4">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-sm font-semibold text-emerald-400">
+                        <input type="radio" name="eval_{{ q.question_id }}" value="CORRECT" checked class="w-4 h-4 text-emerald-500 bg-slate-900 border-slate-700 focus:ring-emerald-500 focus:ring-offset-slate-900">
+                        <span>Correct</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-sm font-semibold text-rose-400">
+                        <input type="radio" name="eval_{{ q.question_id }}" value="INCORRECT" class="w-4 h-4 text-rose-500 bg-slate-900 border-slate-700 focus:ring-rose-500 focus:ring-offset-slate-900">
+                        <span>Incorrect</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <h3 class="text-base font-semibold text-slate-100">{{ q.question }}</h3>
+                    <p class="text-xs text-slate-400 font-mono mt-0.5">Code Reference: {{ q.code_reference }}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                    <div>
+                        <span class="font-semibold text-cyan-400 uppercase tracking-wider block mb-1">Model Answer</span>
+                        <p class="text-slate-300">{{ q.model_answer }}</p>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-indigo-400 uppercase tracking-wider block mb-1">Must Contain Concepts</span>
+                        <div class="flex flex-wrap gap-1">
+                            {% for item in q.must_contain %}
+                            <span class="px-2 py-0.5 bg-indigo-500/10 text-indigo-300 rounded border border-indigo-500/20 font-mono">{{ item }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-amber-400 uppercase tracking-wider block mb-1">Follow-Up Prompt</span>
+                        <p class="text-slate-300">{{ q.follow_up }}</p>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-emerald-400 uppercase tracking-wider block mb-1">Rescue Prompt</span>
+                        <p class="text-slate-300">{{ q.rescue_prompt }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Global Assessment Drawer -->
+        <div class="bg-[#121824]/90 border border-slate-700/80 rounded-xl p-6 space-y-5">
+            <h2 class="text-lg font-bold text-slate-100 border-b border-slate-800 pb-2">Final Examiner Evaluation & Training Record</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Confirmed Band -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Confirmed Capability Band</label>
+                    <select name="confirmed_band" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none">
+                        <option value="Basic">Basic</option>
+                        <option value="Intermediate" selected>Intermediate</option>
+                        <option value="Pro">Pro</option>
+                    </select>
+                </div>
+
+                <!-- Authorship Resolved -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Authorship Resolved</label>
+                    <select name="authorship_resolved" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none">
+                        <option value="true" selected>Yes — Verified Independent Authorship</option>
+                        <option value="false">No — Authorship Flagged for Review</option>
+                    </select>
+                </div>
+
+                <!-- Model Band Agreed -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Agreed with Model Band</label>
+                    <select name="model_band_agreed" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:border-cyan-500 focus:outline-none">
+                        <option value="true" selected>Yes — Model Band Accurately Reflects Student</option>
+                        <option value="false">No — Overrode Model Band</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Examiner Notes</label>
+                <textarea name="notes" rows="3" placeholder="Enter notes or feedback regarding student's viva performance..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:border-cyan-500 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm rounded-lg shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                    Submit Examiner Record & Finalize Viva
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

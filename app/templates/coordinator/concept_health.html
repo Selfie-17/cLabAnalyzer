@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Concept Health | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">Concept Health Analysis</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Concept mastery rates, fundamental weakness tracking, and curriculum insights.</p>
+    </div>
+    <span class="badge badge-indigo">Coordinator Hub</span>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Curriculum Concept Matrix</h3>
+    <div style="text-align: center; padding: 3rem 1rem;">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💡</div>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1rem;">Concept health analytics aggregate student evaluation results dynamically from live lab submissions.</p>
+      <a href="/coordinator/cohort-diagnostics" class="btn btn-primary">View Cohort Diagnostics Heatmap</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

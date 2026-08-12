@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "components/modal.html" as modal_comp %}
+
+{% block title %}Problem Packs | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <span class="badge badge-indigo" style="margin-bottom: 0.5rem;">P0 Problem Architecture</span>
+    <h1 style="font-size: 1.75rem; font-weight: 800;">Problem Packs Library</h1>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+      Manage canonical C solutions, test vectors, concept maps, and viva questions.
+    </p>
+  </div>
+  <button onclick="openModal('create_pack_modal')" class="btn btn-primary">
+    + Create Problem Pack
+  </button>
+</div>
+
+<div class="glass-panel" style="padding: 1.5rem; margin-bottom: 2rem;">
+  <div class="dense-table-container">
+    <table class="dense-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Title</th>
+          <th>State</th>
+          <th>Current Version</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pack in packs %}
+        <tr>
+          <td><strong style="font-family: var(--font-mono); color: var(--accent-cyan);">{{ pack.code }}</strong></td>
+          <td><a href="/teacher/problem-packs/{{ pack.id }}" style="color: var(--text-primary); text-decoration: none; font-weight: 600;">{{ pack.title }}</a></td>
+          <td>
+            {% if pack.status.value == 'APPROVED' %}
+              <span class="badge badge-success">APPROVED</span>
+            {% elif pack.status.value == 'FROZEN' %}
+              <span class="badge badge-indigo">FROZEN (LOCKED)</span>
+            {% elif pack.status.value == 'REVIEW' %}
+              <span class="badge badge-warning">REVIEW</span>
+            {% else %}
+              <span class="badge badge-cyan">{{ pack.status.value }}</span>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-purple">v{{ pack.versions | length }}</span></td>
+          <td style="color: var(--text-muted);">{{ pack.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="/teacher/problem-packs/{{ pack.id }}" class="btn btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">View</a>
+              {% if pack.status.value != 'FROZEN' %}
+                <a href="/teacher/problem-packs/{{ pack.id }}/edit" class="btn btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">Edit</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No problem packs available. Click "+ Create Problem Pack" to start.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal for Creating Problem Pack -->
+{% set modal_content %}
+  <form id="create_pack_form" action="/teacher/problem-packs" method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+      <div>
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Problem Pack Code</label>
+        <input type="text" name="code" required placeholder="PP-SUM-01" style="width: 100%; padding: 0.6rem 0.8rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary);">
+      </div>
+      <div>
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Problem Title</label>
+        <input type="text" name="title" required placeholder="Sum of Numbers" style="width: 100%; padding: 0.6rem 0.8rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary);">
+      </div>
+    </div>
+    <div>
+      <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Problem Statement</label>
+      <textarea name="statement" rows="3" required placeholder="Write a C program that reads N integers and prints their sum." style="width: 100%; padding: 0.6rem 0.8rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary); font-family: inherit; font-size: 0.9rem;"></textarea>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div>
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Input Format</label>
+        <input type="text" name="input_format" placeholder="First line N, followed by N space-separated integers" style="width: 100%; padding: 0.6rem 0.8rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary);">
+      </div>
+      <div>
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Output Format</label>
+        <input type="text" name="output_format" placeholder="Single integer sum" style="width: 100%; padding: 0.6rem 0.8rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary);">
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div>
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Example Input (stdin)</label>
+        <textarea name="sample_input" rows="2" placeholder="5&#10;1 2 3 4 5" style="width: 100%; padding: 0.6rem 0.8rem; background: #050811; border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: #38bdf8; font-family: var(--font-mono); font-size: 0.85rem;"></textarea>
+      </div>
+      <div>
+        <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Expected Output (stdout)</label>
+        <textarea name="sample_output" rows="2" placeholder="15" style="width: 100%; padding: 0.6rem 0.8rem; background: #050811; border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: #38bdf8; font-family: var(--font-mono); font-size: 0.85rem;"></textarea>
+      </div>
+    </div>
+  </form>
+{% endset %}
+{% set modal_footer %}
+  <button onclick="closeModal('create_pack_modal')" class="btn btn-secondary">Cancel</button>
+  <button onclick="document.getElementById('create_pack_form').submit()" class="btn btn-primary">Create Pack</button>
+{% endset %}
+
+{{ modal_comp.render_modal("create_pack_modal", "Create New P0 Problem Pack", modal_content, modal_footer) }}
+{% endblock %}

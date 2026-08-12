@@ -1,0 +1,12 @@
+{% macro render_empty_state(title, description, icon='📂', action_text='', action_url='#') %}
+<div class="empty-state">
+  <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">{{ icon }}</div>
+  <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">{{ title }}</h3>
+  <p style="color: var(--text-muted); font-size: 0.875rem; max-width: 400px; margin: 0.5rem auto 1.25rem auto;">
+    {{ description }}
+  </p>
+  {% if action_text %}
+  <a href="{{ action_url }}" class="btn btn-primary" style="font-size: 0.85rem;">{{ action_text }}</a>
+  {% endif %}
+</div>
+{% endmacro %}

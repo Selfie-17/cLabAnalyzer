@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Review Submission {{ submission.id[0:8] }} - Teacher Console{% endblock %}
+
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+        <div>
+            <div class="flex items-center gap-3">
+                <a href="/teacher/review" class="text-slate-400 hover:text-slate-200 text-sm font-semibold transition">← Back to Queue</a>
+                <span class="text-slate-600">|</span>
+                <span class="text-xs font-mono text-cyan-400">ID: {{ submission.id }}</span>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-100 mt-2 flex items-center gap-3">
+                Review: {{ student_name }}
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Lab Round: {{ submission.lab_round.title if submission.lab_round else 'N/A' }}</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="px-3 py-1.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-semibold rounded-lg">
+                Status: {{ submission.status }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Main Grid: Audits & Code (Left) + Actions (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left 2 Cols: Agent Audits & Programs -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Agent Outputs Summary Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+                <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <span class="text-indigo-400">🤖</span> Multi-Agent Evaluation Audits
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    {% for run in agent_runs %}
+                    <div class="p-3 bg-slate-950/60 border border-slate-800 rounded-lg space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-indigo-300">{{ run.agent_name }}</span>
+                            <span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold rounded">
+                                {{ run.status }}
+                            </span>
+                        </div>
+                        {% if run.outputs %}
+                            <pre class="text-[11px] font-mono text-slate-400 bg-slate-900/80 p-2 rounded max-h-24 overflow-y-auto mt-1">{{ run.outputs[0].output_json | tojson(indent=2) }}</pre>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="col-span-2 text-slate-500 text-center py-4">No completed agent runs available.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Programs Code Panel -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+                <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <span class="text-cyan-400">💻</span> Submitted C Source Code
+                </h2>
+                
+                {% for prog in submission.programs %}
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs font-mono text-slate-400 bg-slate-950 p-2 rounded-t-lg border-t border-x border-slate-800">
+                        <span class="text-slate-200 font-bold">Program #{{ prog.program_number }} ({{ prog.filename }})</span>
+                        <span>Score: {{ prog.static_analysis.score if prog.static_analysis else 'N/A' }}</span>
+                    </div>
+                    <pre class="bg-slate-950 font-mono text-xs text-emerald-300 p-4 rounded-b-lg overflow-x-auto border border-slate-800 border-t-0">{{ prog.source_code }}</pre>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-xs py-4 text-center">No program files attached.</div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <!-- Right 1 Col: Action Console -->
+        <div class="space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5 sticky top-6">
+                <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <span class="text-amber-400">⚡</span> Teacher Review Actions
+                </h2>
+
+                <!-- Action Buttons & Forms -->
+                <div class="space-y-3">
+
+                    <!-- 1. Accept -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST">
+                        <input type="hidden" name="action" value="accept">
+                        <button type="submit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-lg transition shadow-md flex items-center justify-center gap-2">
+                            ✓ Accept Evaluation & Release Report
+                        </button>
+                    </form>
+
+                    <!-- 2. Confirm Pro -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST">
+                        <input type="hidden" name="action" value="confirm_pro">
+                        <button type="submit" class="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-lg transition shadow-md">
+                            ⭐ Confirm Pro Capability Band
+                        </button>
+                    </form>
+
+                    <!-- 3. Confirm Novelty -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST">
+                        <input type="hidden" name="action" value="confirm_novelty">
+                        <button type="submit" class="w-full py-2 px-4 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs rounded-lg transition shadow-md">
+                            💡 Confirm Novelty Assessment
+                        </button>
+                    </form>
+
+                    <!-- 4. Resolve Authorship -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST">
+                        <input type="hidden" name="action" value="resolve_authorship">
+                        <button type="submit" class="w-full py-2 px-4 bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs rounded-lg transition shadow-md">
+                            🔍 Resolve Authorship Flag
+                        </button>
+                    </form>
+
+                    <!-- 5. Flag for Secondary Review -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST" class="space-y-1.5 pt-2 border-t border-slate-800">
+                        <input type="hidden" name="action" value="flag">
+                        <input type="text" name="reason" placeholder="Reason for flagging..." class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded p-2">
+                        <button type="submit" class="w-full py-2 px-4 bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs rounded-lg transition shadow-md">
+                            🚩 Flag for Secondary Review
+                        </button>
+                    </form>
+
+                    <!-- 6. Quarantine -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST" class="space-y-1.5">
+                        <input type="hidden" name="action" value="quarantine">
+                        <input type="text" name="reason" placeholder="Quarantine reason..." class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded p-2">
+                        <button type="submit" class="w-full py-2 px-4 bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs rounded-lg transition shadow-md">
+                            🛡️ Place in Quarantine
+                        </button>
+                    </form>
+
+                    <!-- 7. Wrong File -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST" class="space-y-1.5">
+                        <input type="hidden" name="action" value="wrong_file">
+                        <input type="text" name="reason" placeholder="Reason (e.g. invalid file)..." class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded p-2">
+                        <button type="submit" class="w-full py-2 px-4 bg-slate-800 hover:bg-slate-700 text-rose-400 font-semibold text-xs rounded-lg transition border border-rose-500/20">
+                            ❌ Mark Wrong File / Failed
+                        </button>
+                    </form>
+
+                    <!-- 8. Manual Override -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST" class="space-y-2 pt-2 border-t border-slate-800">
+                        <input type="hidden" name="action" value="override">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase">Field Override</span>
+                        <input type="text" name="target_field" placeholder="Target Field (e.g. capability_band)" class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded p-2" required>
+                        <input type="text" name="override_value" placeholder="New Value (e.g. Intermediate)" class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded p-2" required>
+                        <input type="text" name="reason" placeholder="Override Reason" class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded p-2">
+                        <button type="submit" class="w-full py-2 px-4 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-lg transition shadow-md">
+                            ✏️ Submit Manual Override
+                        </button>
+                    </form>
+
+                    <!-- 9. Teacher Comment -->
+                    <form action="/teacher/review/{{ submission.id }}/action" method="POST" class="space-y-1.5 pt-2 border-t border-slate-800">
+                        <input type="hidden" name="action" value="comment">
+                        <textarea name="comment" rows="2" placeholder="Add teacher note/comment..." class="w-full bg-slate-950 border border-slate-800 text-xs text-slate-200 rounded p-2" required></textarea>
+                        <button type="submit" class="w-full py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-lg transition border border-slate-700">
+                            💬 Add Comment
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

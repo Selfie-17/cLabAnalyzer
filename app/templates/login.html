@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Login | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto;">
+  <div class="glass-panel" style="padding: 2.5rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <div class="brand-icon" style="width: 48px; height: 48px; font-size: 1.5rem; margin: 0 auto 1rem auto;">C</div>
+      <h1 style="font-size: 1.5rem; font-weight: 800;">Sign in to your account</h1>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">
+        C Lab Automated Evaluation &amp; Viva Platform
+      </p>
+    </div>
+
+    {% if error %}
+    <div class="badge badge-error" style="background: rgba(239, 68, 68, 0.15); color: var(--status-error); border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; display: block; text-transform: none; text-align: center;">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form action="/login" method="POST" style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <div>
+        <label for="email" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem;">
+          Email Address
+        </label>
+        <input type="email" id="email" name="email" required placeholder="student@univ.edu" style="width: 100%; padding: 0.75rem 1rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary); font-family: var(--font-sans); font-size: 0.9rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--accent-cyan)'" onblur="this.style.borderColor='var(--border-color)'">
+      </div>
+
+      <div>
+        <label for="password" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem;">
+          Password
+        </label>
+        <input type="password" id="password" name="password" required placeholder="••••••••" style="width: 100%; padding: 0.75rem 1rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-primary); font-family: var(--font-sans); font-size: 0.9rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--accent-cyan)'" onblur="this.style.borderColor='var(--border-color)'">
+      </div>
+
+      <button type="submit" style="width: 100%; padding: 0.75rem 1rem; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo)); border: none; border-radius: var(--radius-sm); color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 0.5rem; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1.0'">
+        Sign In
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.25rem;">
+      <span style="font-size: 0.85rem; color: var(--text-secondary);">Don't have an account?</span>
+      <a href="/register" style="font-size: 0.85rem; font-weight: 700; color: var(--accent-blue); text-decoration: none; margin-left: 0.35rem;">Register Here</a>
+    </div>
+
+    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color);">
+      <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; text-align: center; margin-bottom: 1rem;">
+        Quick Demo Seed Accounts
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+        <button onclick="fillLogin('student@univ.edu', 'password123')" style="padding: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--accent-cyan); font-size: 0.8rem; cursor: pointer; font-weight: 600;">
+          Student Login
+        </button>
+        <button onclick="fillLogin('teacher@univ.edu', 'password123')" style="padding: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--accent-indigo); font-size: 0.8rem; cursor: pointer; font-weight: 600;">
+          Teacher Login
+        </button>
+        <button onclick="fillLogin('coordinator@univ.edu', 'password123')" style="padding: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--status-success); font-size: 0.8rem; cursor: pointer; font-weight: 600;">
+          Coordinator Login
+        </button>
+        <button onclick="fillLogin('admin@univ.edu', 'password123')" style="padding: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--status-warning); font-size: 0.8rem; cursor: pointer; font-weight: 600;">
+          Admin Login
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function fillLogin(email, pw) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pw;
+}
+</script>
+{% endblock %}

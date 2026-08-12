@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Cohort Diagnostics - {{ lab_round.title if lab_round else 'Lab Round' }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-100 flex items-center gap-3">
+                <span class="p-2 bg-purple-500/10 text-purple-400 rounded-lg">🏛️</span>
+                Cohort Diagnostics Dashboard
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Lab Round: <span class="text-slate-200 font-bold">{{ lab_round.title if lab_round else 'N/A' }}</span></p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="px-3 py-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-semibold rounded-full">
+                A11 Cross-Class Comparator View
+            </span>
+        </div>
+    </div>
+
+    <!-- Section 1: Broken Concept Alert & Capability Band Distribution -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Broken Concepts Alert Box (2 Cols) -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-rose-400 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span>🚨</span> Broken Concept Alerts & Local vs Global Issues
+            </h2>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <span class="text-slate-400 font-semibold block mb-2">Cohort-Wide Broken Concepts:</span>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {% for bc in analytics.broken_concepts %}
+                        <div class="bg-rose-950/40 p-3 rounded-lg border border-rose-500/30 flex items-center justify-between">
+                            <span class="font-bold text-rose-200">{{ bc.concept }}</span>
+                            <span class="text-rose-400 font-mono text-[11px]">{{ bc.affected_sections }} sections affected</span>
+                        </div>
+                        {% else %}
+                        <div class="col-span-2 text-slate-500 text-center py-2">No cohort-wide broken concepts.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800">
+                    <span class="text-slate-400 font-semibold block mb-2">Local Section Issues vs Global Split:</span>
+                    <div class="space-y-2">
+                        {% for issue in analytics.local_issues %}
+                        <div class="bg-slate-950/70 p-3 rounded-lg border border-slate-800 flex justify-between items-center">
+                            <span class="text-slate-200 font-medium">{{ issue.issue }}</span>
+                            <span class="px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] rounded font-bold">
+                                {{ issue.scope }}
+                            </span>
+                        </div>
+                        {% else %}
+                        <div class="text-slate-500 text-center py-2">No isolated section bottlenecks flagged.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Capability Band Distribution (1 Col) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-cyan-400">📊</span> Capability Band Distribution
+            </h2>
+
+            <div class="space-y-3 text-xs">
+                {% if analytics.band_distribution %}
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                    <span class="text-slate-300 font-semibold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Basic Band
+                    </span>
+                    <span class="font-mono text-slate-200 font-bold text-sm">{{ analytics.band_distribution.Basic }} Students</span>
+                </div>
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                    <span class="text-cyan-300 font-semibold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Intermediate Band
+                    </span>
+                    <span class="font-mono text-cyan-200 font-bold text-sm">{{ analytics.band_distribution.Intermediate }} Students</span>
+                </div>
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+                    <span class="text-indigo-300 font-semibold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Pro Band ⭐
+                    </span>
+                    <span class="font-mono text-indigo-200 font-bold text-sm">{{ analytics.band_distribution.Pro }} Students</span>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-center py-4">Band distribution data pending.</div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Section 2: Cohort Concept Health & Similarity Patterns -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Cohort Concept Health -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-indigo-400">🌐</span> Cohort Concept Health
+            </h2>
+
+            <div class="space-y-2.5 text-xs">
+                {% for concept, score in analytics.cohort_concept_health.items() %}
+                <div class="bg-slate-950/70 p-3 rounded-lg border border-slate-800 flex justify-between items-center">
+                    <span class="font-bold text-slate-200">{{ concept }}</span>
+                    <div class="flex items-center gap-3">
+                        <div class="w-24 bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+                            <div class="h-2 rounded-full bg-indigo-500" style="width: {{ score }}%;"></div>
+                        </div>
+                        <span class="font-mono text-indigo-300 font-bold text-xs">{{ score }}%</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-center py-4">No cohort concept health metrics.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Cross-Section Similarity Patterns -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-purple-400">🔍</span> Cross-Section Similarity Patterns
+            </h2>
+
+            <div class="space-y-3 text-xs">
+                {% if analytics.similarity_patterns %}
+                <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-1">
+                    <div class="flex justify-between font-semibold">
+                        <span class="text-slate-400">Cross-Section Similarity Clusters:</span>
+                        <span class="text-purple-300 font-mono font-bold">{{ analytics.similarity_patterns.cross_section_clusters }} Clusters</span>
+                    </div>
+                    <p class="text-slate-500 text-[11px]">{{ analytics.similarity_patterns.pattern_description }}</p>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-center py-4">No similarity clusters detected.</div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Section 3: Poorly-Designed Problems & Problem Anomalies -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Poorly Designed Problems -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-amber-400">📝</span> Poorly-Designed Problem Task Flags
+            </h2>
+
+            <div class="space-y-2 text-xs">
+                {% for prob in analytics.poorly_designed_problems %}
+                <div class="bg-slate-950/70 p-3 rounded-lg border border-amber-500/20 space-y-1">
+                    <div class="flex justify-between font-bold text-amber-200">
+                        <span>{{ prob.problem_title }}</span>
+                        <span class="text-amber-400 text-[11px]">Failure Rate: {{ prob.failure_rate }}%</span>
+                    </div>
+                    <p class="text-slate-400 text-[11px]">{{ prob.reason }}</p>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-center py-4">No problem pack design defects flagged.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Problem Anomaly Flags -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <span class="text-rose-400">⚙️</span> Problem Anomaly Flags
+            </h2>
+
+            <div class="space-y-2 text-xs">
+                {% for anomaly in analytics.problem_anomalies %}
+                <div class="bg-slate-950/70 p-3 rounded-lg border border-rose-500/20 space-y-1">
+                    <div class="flex justify-between font-bold text-rose-300">
+                        <span>{{ anomaly.anomaly_type }}</span>
+                        <span class="text-slate-400 text-[11px]">{{ anomaly.affected_submissions }} Submissions</span>
+                    </div>
+                    <p class="text-slate-400 text-[11px]">{{ anomaly.description }}</p>
+                </div>
+                {% else %}
+                <div class="text-slate-500 text-center py-4">No execution anomalies detected.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Section 4: EXACTLY THREE Coordinator Actions -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-purple-400 flex items-center gap-2">
+                <span>🎯</span> Recommended Coordinator Actions
+            </h2>
+            <span class="px-2.5 py-0.5 bg-purple-500/10 text-purple-400 border border-purple-500/20 text-[10px] font-bold rounded-full">
+                Exactly 3 Action Items
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            {% for action in analytics.coordinator_actions %}
+            <div class="bg-slate-950/80 p-4 rounded-xl border border-purple-500/20 space-y-2">
+                <div class="flex items-center gap-2 text-purple-300 font-bold">
+                    <span class="w-5 h-5 rounded-full bg-purple-500/20 flex items-center justify-center text-[10px]">{{ loop.index }}</span>
+                    <span>Coordinator Action #{{ loop.index }}</span>
+                </div>
+                <p class="text-slate-300 leading-relaxed">{{ action }}</p>
+            </div>
+            {% else %}
+            <div class="col-span-3 text-slate-500 text-center py-4">No coordinator actions recommended.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

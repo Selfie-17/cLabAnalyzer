@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Submissions Console | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <div>
+    <span class="badge badge-success" style="margin-bottom: 0.5rem;">Teacher Console</span>
+    <h1 style="font-size: 1.75rem; font-weight: 800;">Student Submissions Overview</h1>
+    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+      Monitor student lab submissions, inspect static evaluation status, and launch grading pipeline.
+    </p>
+  </div>
+</div>
+
+<div class="glass-panel" style="padding: 1.5rem;">
+  <div class="dense-table-container">
+    <table class="dense-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Roll Number</th>
+          <th>Lab Round</th>
+          <th>Submitted At</th>
+          <th>Programs</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in submissions %}
+        <tr>
+          <td><strong style="color: var(--text-primary);">{{ sub.student.user.full_name if sub.student and sub.student.user else 'Student' }}</strong></td>
+          <td><span style="font-family: var(--font-mono); color: var(--accent-cyan);">{{ sub.student.roll_number if sub.student else 'N/A' }}</span></td>
+          <td>{{ sub.lab_round.title if sub.lab_round else 'Lab Round' }}</td>
+          <td>{{ sub.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><span class="badge badge-indigo">{{ sub.programs | length }} files</span></td>
+          <td>
+            {% if sub.status.value == 'COMPLETED' %}
+              <span class="badge badge-success">COMPLETED</span>
+            {% elif sub.status.value == 'QUEUED' %}
+              <span class="badge badge-info">QUEUED</span>
+            {% else %}
+              <span class="badge badge-warning">{{ sub.status.value }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="/student/submissions/{{ sub.id }}" class="btn btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">Inspect</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No student submissions recorded yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

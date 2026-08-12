@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Review Console - C Lab Automated Evaluation{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-100 flex items-center gap-3">
+                <span class="p-2 bg-amber-500/10 text-amber-400 rounded-lg">📋</span>
+                Teacher Review Console
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Review flagged submissions, handle capability overrides, and manage quarantine gates.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="px-3 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-semibold rounded-full">
+                {{ pending_submissions|length }} Pending Reviews
+            </span>
+        </div>
+    </div>
+
+    <!-- Review Queue Table -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+        <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
+            <h2 class="text-lg font-semibold text-slate-200">Pending Review Queue</h2>
+            <span class="text-xs text-slate-500">Sorted by Submission Date</span>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300">
+                <thead class="bg-slate-950/80 text-xs uppercase text-slate-400 border-b border-slate-800">
+                    <tr>
+                        <th class="px-6 py-4">Submission ID</th>
+                        <th class="px-6 py-4">Student</th>
+                        <th class="px-6 py-4">Lab Round</th>
+                        <th class="px-6 py-4">Submitted At</th>
+                        <th class="px-6 py-4">Status</th>
+                        <th class="px-6 py-4 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                    {% for sub in pending_submissions %}
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="px-6 py-4 font-mono text-xs text-cyan-400 font-semibold">{{ sub.id[0:8] }}...</td>
+                        <td class="px-6 py-4 font-medium text-slate-200">
+                            {% if sub.student and sub.student.user %}
+                                {{ sub.student.user.full_name }}
+                            {% else %}
+                                Student #{{ sub.student_id[0:6] if sub.student_id else 'N/A' }}
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-slate-400">{{ sub.lab_round.title if sub.lab_round else 'N/A' }}</td>
+                        <td class="px-6 py-4 text-slate-400 text-xs">{{ sub.submitted_at.strftime('%Y-%m-%d %H:%M') if sub.submitted_at else 'N/A' }}</td>
+                        <td class="px-6 py-4">
+                            {% if sub.status == 'HUMAN_REVIEW' %}
+                                <span class="px-2.5 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-semibold rounded-md">HUMAN REVIEW</span>
+                            {% elif sub.status == 'QUARANTINED' %}
+                                <span class="px-2.5 py-1 bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-semibold rounded-md">QUARANTINED</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 bg-slate-800 text-slate-300 text-xs font-semibold rounded-md">{{ sub.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="/teacher/review/{{ sub.id }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition shadow-md">
+                                Open Console →
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-slate-500">
+                            <div class="flex flex-col items-center gap-2">
+                                <span class="text-3xl">🎉</span>
+                                <p class="text-base font-semibold text-slate-300">Review Queue Empty</p>
+                                <p class="text-xs text-slate-500">All submissions have been reviewed and released.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

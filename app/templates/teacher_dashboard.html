@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <span class="badge badge-indigo" style="margin-bottom: 0.5rem;">Role: Teacher</span>
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-primary);">Welcome, {{ user.full_name }}</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Department: <strong>{{ teacher.department if teacher else 'Computer Science' }}</strong>
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="/teacher/problem-packs" class="btn btn-primary"><span>📦</span> Problem Packs</a>
+        <a href="/teacher/review" class="btn btn-secondary"><span>📋</span> Review Queue</a>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="glass-panel" style="padding: 1.5rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Students Enrolled</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-top: 0.5rem;">{{ student_count }}</div>
+    </div>
+    <div class="glass-panel" style="padding: 1.5rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Active Problem Packs</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--accent-blue); margin-top: 0.5rem;">{{ packs_count }}</div>
+    </div>
+    <div class="glass-panel" style="padding: 1.5rem;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Submissions</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-top: 0.5rem;">{{ submissions_count }}</div>
+    </div>
+  </div>
+
+  <div class="glass-panel" style="padding: 2rem;">
+    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Quick Actions</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+      <a href="/teacher/problem-packs/create" style="display: block; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none;">
+        <strong style="color: var(--text-primary); display: block;">Create P0 Problem Pack</strong>
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">Generate canonical solution, pitfall taxonomy, and viva ladder via Gemini 3.6 Flash.</span>
+      </a>
+      <a href="/teacher/submissions" style="display: block; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none;">
+        <strong style="color: var(--text-primary); display: block;">Inspect Student Submissions</strong>
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">View line-level C code, S0 findings, OCR handwritten transcription, and viva sheets.</span>
+      </a>
+      <a href="/teacher/class-diagnostics" style="display: block; padding: 1.25rem; border: 1px solid var(--border-color); border-radius: 8px; text-decoration: none;">
+        <strong style="color: var(--text-primary); display: block;">Classroom Diagnostics</strong>
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">View concept mastery heatmaps and identify at-risk students.</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

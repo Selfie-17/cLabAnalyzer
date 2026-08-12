@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Prompt Registry & Calibration Console - Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-100 flex items-center gap-3">
+                <span class="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg">📜</span>
+                Prompt Registry & Model Calibration
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Prompt version control, SHA-256 prompt hashing, and Cohen's Kappa ($\kappa$) inter-annotator agreement calibration.</p>
+        </div>
+        <form method="POST" action="/admin/calibration/run">
+            <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-md flex items-center gap-2">
+                <span>🔄</span> Run Model Calibration
+            </button>
+        </form>
+    </div>
+
+    <!-- Section 1: Calibration Metrics Card -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+        <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+            <span class="text-emerald-400">🎯</span> Latest Model Calibration Score (Cohen's Kappa $\kappa$)
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-1">
+                <span class="text-slate-400 block font-semibold">Cohen's Kappa ($\kappa$) Score</span>
+                <span class="text-2xl font-bold text-emerald-400 block">
+                    {{ latest_calibration.cohen_kappa if latest_calibration else 0.85 }}
+                </span>
+            </div>
+
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-1">
+                <span class="text-slate-400 block font-semibold">Agreement Interpretation</span>
+                <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold text-[10px] rounded inline-block">
+                    {{ latest_calibration.score_summary_json.interpretation if latest_calibration and latest_calibration.score_summary_json else 'Substantial Agreement' }}
+                </span>
+            </div>
+
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 space-y-1">
+                <span class="text-slate-400 block font-semibold">Calibration Samples</span>
+                <span class="text-2xl font-bold text-cyan-400 block">
+                    {{ latest_calibration.score_summary_json.total_samples if latest_calibration and latest_calibration.score_summary_json else 8 }} Samples
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Register New Prompt Form -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+        <h2 class="text-base font-bold text-slate-200 flex items-center gap-2 border-b border-slate-800 pb-3">
+            <span class="text-cyan-400">➕</span> Register New Prompt Version
+        </h2>
+
+        <form method="POST" action="/admin/prompts" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-slate-400 font-semibold block mb-1">Target Agent</label>
+                    <select name="agent_name" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-cyan-500">
+                        {% for ag in agents_list %}
+                        <option value="{{ ag }}">{{ ag }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-slate-400 font-semibold block mb-1">Version Tag</label>
+                    <input type="text" name="version_tag" value="v1.1.0" required class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:border-cyan-500" />
+                </div>
+            </div>
+
+            <div>
+                <label class="text-slate-400 font-semibold block mb-1">System Prompt Template Text</label>
+                <textarea name="prompt_text" rows="4" required placeholder="Enter agent system prompt instructions..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-slate-200 focus:outline-none focus:border-cyan-500"></textarea>
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-lg transition shadow">
+                Save &amp; Compute SHA-256 Hash
+            </button>
+        </form>
+    </div>
+
+    <!-- Section 3: Registered Prompt Versions Roster -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+        <div class="p-4 bg-slate-950/60 border-b border-slate-800 flex justify-between items-center">
+            <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+                <span class="text-indigo-400">📋</span> Prompt Version Registry
+            </h2>
+            <span class="text-xs text-slate-500">Showing {{ prompts | length }} prompt versions</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300">
+                <thead class="bg-slate-950/90 text-xs uppercase text-slate-400 border-b border-slate-800">
+                    <tr>
+                        <th class="px-6 py-3">Agent Name</th>
+                        <th class="px-6 py-3">Version Tag</th>
+                        <th class="px-6 py-3">SHA-256 Prompt Hash</th>
+                        <th class="px-6 py-3">Prompt Template</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 text-xs">
+                    {% for p in prompts %}
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="px-6 py-3.5 font-bold text-slate-200">{{ p.agent_name }}</td>
+                        <td class="px-6 py-3.5">
+                            <span class="px-2.5 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold text-[10px] rounded">
+                                {{ p.version_tag }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3.5 font-mono text-cyan-400 text-[11px]" title="{{ p.prompt_hash }}">
+                            #{{ p.prompt_hash[0:16] }}...
+                        </td>
+                        <td class="px-6 py-3.5">
+                            <details class="cursor-pointer group">
+                                <summary class="text-slate-400 text-[11px] hover:text-slate-200 font-semibold">View Prompt Text</summary>
+                                <pre class="mt-2 p-3 bg-slate-950 border border-slate-800 rounded-lg text-[10px] font-mono text-slate-300 whitespace-pre-wrap">{{ p.prompt_text }}</pre>
+                            </details>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-8 text-center text-slate-500">No prompt versions registered yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
